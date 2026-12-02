@@ -2,8 +2,16 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>帰宅あわせ 試作 B＋C</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>帰宅あわせ</title>
+<meta name="theme-color" content="#fffaf3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="帰宅あわせ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icons/Icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
@@ -106,9 +114,27 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 .ph .bsp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#fff,#ffd27a);box-shadow:0 0 10px #fff;animation:bcfill 2.9s linear forwards}
 @media(prefers-reduced-motion:reduce){.ph .bsp *{animation:none!important}.ph .bsp-bar i{width:100%}}
 .show-t .ph button,.show-t .ph input{outline:2px dashed #d0007a;outline-offset:-2px}
+
+/* ===== アプリとして開く版（QRコード用） ===== */
+html,body{height:100%}
+body.app{background:#2a2d31;overflow:hidden}
+body.app>header,body.app .side{display:none}
+body.app main.band{padding:0;height:100%}
+body.app .wrap.layout{display:flex;align-items:center;justify-content:center;height:100%;max-width:none}
+body.app .ph{height:min(772px,calc(100dvh - 32px))}
+@media (max-width:600px),(max-height:560px){
+ body.app{background:#fffaf3}
+ body.app .wrap.layout>div{width:100%;height:100%}
+ body.app .ph{width:100vw;max-width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+ body.app .ph .sb{display:none}
+ body.app .ph .tabs{height:calc(72px + env(safe-area-inset-bottom));padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+ body.app .ph .bar{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+ body.app .ph .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+ body.app .ph .bsp{margin:calc(-1 * env(safe-area-inset-top)) 0 0}
+}
 </style>
 </head>
-<body>
+<body class="app">
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1>帰宅あわせ 試作（案B＋案C）</h1>
 <p>起動画面から始まります。ホームは「いま答えてほしいことを1つだけ大きく」（案B）、理由を見る画面は「1日のタイムライン」（案C）です。スマホの画面を押して進められます。</p>

@@ -3,5 +3,6 @@
 経営デザイン演習の発表で、QRコードから試作を開いてもらうための公開ページです。
 
 - ページ：https://yukif1928-sys.github.io/kitaku-awase-demo/
-- 中身は `index.html` 1枚（元は非公開リポジトリ kitaku-awase の `prototype/index.html`）。
+- `index.html`：スマホで開くとアプリの画面だけが全画面で出る版（QRコードの行き先）。ホーム画面に追加するとアプリのように起動します。
+- `board.html`：発表・検討用の版（スマホの画面の横に、守っていることや計測値を表示）。元は非公開リポジトリ kitaku-awase の `prototype/index.html`。
 - 位置情報・LINE・配送会社にはつながっていません。日付・会社名（かもめ運輸・ひばり便は架空）・伝票番号・確率はすべて仮のデータです。

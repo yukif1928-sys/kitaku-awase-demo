@@ -238,9 +238,9 @@ week(){
   <div class="stack">${WEEK.map(([d])=>{const v=A.week[d]||'usual';return `<div class="day" role="radiogroup" aria-label="${d}"><b>${d}</b><div class="seg">${opts.map(([k,l])=>`<button role="radio" aria-checked="${v===k}" data-a="wk" data-d="${d}" data-v="${k}">${l}</button>`).join('')}</div></div>`}).join('')}</div></div>`;
 }};
 const meta={
-splash:['起動画面',['ロック画面の通知を押すと、アプリが起動してこの画面が出る。','家と時計のロゴ、名前、ひとことを出し、約3秒でホームへ。','動きを減らす設定の端末では、動きをすべて止める。']],
-consent:['記録の説明と同意',['記録を始める前に出す（実際のアプリでは初めて使うとき。試作では設定で記録をオンにするときに出す）。','「何を記録するか」と「何をしないか」を先に書く。','記録をスマホの中だけに残すのは、試作の仮の設計。']],
-lock:['ロック画面の通知（試作の最初の画面）',['この案の価値「合わない日だけ前日に知らせる」場面。時刻は設定の「前の日の20時」と合わせた。','通知を押すとアプリが起動し、起動画面のあとホームへ進む。']],
+splash:['起動画面',['ロック画面の通知を押すと、アプリが起動してこの画面が出る。','家と時計のロゴ、名前、ひとことを出し、約3秒で記録の同意へ。','動きを減らす設定の端末では、動きをすべて止める。']],
+consent:['記録の説明と同意',['起動画面のあとに出す（発表で見せやすいように、試作では毎回出す）。設定で記録をオンにするときにも出す。','「何を記録するか」と「何をしないか」を先に書く。','記録をスマホの中だけに残すのは、試作の仮の設計。']],
+lock:['ロック画面の通知（試作の最初の画面）',['この案の価値「合わない日だけ前日に知らせる」場面。時刻は設定の「前の日の20時」と合わせた。','通知を押すとアプリが起動し、起動画面 → 記録の同意 → ホームと進む。']],
 home:['ホーム（案B）',['警告1つ＋ボタン2つの形。主な操作は高さ64で、画面の中央〜やや下に置いた。','状態は「色＋三角の印＋文字」で示す（WCAG 1.4.1）。','答えると下に「元にもどす」が出る。']],
 why:['1日の図（案C）',['家にいる＝塗り、外出＝斜線と、模様と文字でも区別。','図の文字は、文字の大きさの設定に合わせて変わる。「特大」では図の下に時刻の一覧も出す。','図の下に、見込みの根拠（記録の回数）を書く。']],
 slot:['受け取り方を変える',['「時間を変える」と「家にいなくても受け取る」の2つのまとまりに分けた。','見込みは「●高い／◐ふつう／○低い」の印と文字で示し、根拠を記録の回数で書く。','使えない選択肢は灰色にして、理由を文で出す（例：代金引換の荷物では置き配は使えない）。']],
@@ -281,7 +281,7 @@ function render(){
 const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function leaveSplash(){
   const b=ph.querySelector('.bsp');
-  const go=()=>{if(A.stack[A.stack.length-1]!=='splash')return;A.stack=['home'];A.enter=!still();render()};
+  const go=()=>{if(A.stack[A.stack.length-1]!=='splash')return;A.stack=['consent'];A.enter=!still();render()};
   if(!b||still()){go();return}
   b.classList.add('out');setTimeout(go,430);
 }
@@ -315,7 +315,7 @@ ph.addEventListener('click',e=>{
   else if(a==='back'){if(A.stack.length>1)A.stack.pop();else A.stack=['home']}
   else if(a==='tab'){A.sheet=null;A.stack=v==='week'?['home','week']:[v];if(v==='list')A.err=null}
   else if(a==='why2'){A.cur=v;go('why')}
-  else if(a==='consent'){A.consented=true;A.stack=['set'];if(v==='yes'){A.rec=true;toast('記録を始めました')}else{A.rec=false;toast('記録は止めたままです。設定からいつでも始められます')}}
+  else if(a==='consent'){A.consented=true;const fromSet=A.stack[0]==='set';A.stack=[fromSet?'set':'home'];if(!fromSet)A.enter=!still();if(v==='yes'){A.rec=true;toast('記録を始めました')}else{A.rec=false;toast('記録は止めたままです。設定からいつでも始められます')}}
   else if(a==='open'){const lk=ph.querySelector('.lock');const toSplash=()=>{A.stack=['splash'];render()};if(lk&&!still()){lk.classList.add('out');setTimeout(toSplash,380);return}toSplash();return}
   else if(a==='keep'){A.sheet='keep'}
   else if(a==='keepas'){const prev={st:p.st,chosen:p.chosen};const wprev=A.week[p.date];p.st='ok';p.chosen=v;A.sheet=null;
@@ -347,14 +347,14 @@ ph.addEventListener('click',e=>{
   render();
 });
 // 発表用の移動（board.html だけにある）
-const J=[['lock','ロック画面の通知'],['splash','起動画面'],['home','ホーム'],['why','1日の図'],['slot','受け取り方'],['carrier','配送会社で変更'],['list','荷物'],['addpick','登録の方法'],['add','登録（エラー）'],['set','設定'],['consent','記録の同意'],['week','いつもと違う日']];
+const J=[['lock','ロック画面の通知'],['splash','起動画面'],['consent','記録の同意'],['home','ホーム'],['why','1日の図'],['slot','受け取り方'],['carrier','配送会社で変更'],['list','荷物'],['addpick','登録の方法'],['add','登録（エラー）'],['set','設定'],['week','いつもと違う日']];
 const jump=document.getElementById('jump');
 if(jump){
   jump.innerHTML=J.map(([k,l])=>`<button data-v="${k}">${l}</button>`).join('');
   jump.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.v;A.sheet=null;A.toast=null;
     if(k==='add'){A.input='4012345678';A.tried=true;A.err=validate(A.input)}
     if(['why','slot','carrier'].includes(k)){A.cur=(A.parcels.find(p=>p.st==='mis')||A.parcels[0]).id;if(k!=='why'){A.slot=0}}
-    A.stack=['splash','lock','home','list','set'].includes(k)?[k]:k==='consent'?['set','consent']:['home',k];render()});
+    A.stack=['splash','lock','home','list','set'].includes(k)?[k]:k==='consent'?['consent']:['home',k];render()});
 }
 const tapbtn=document.getElementById('tapbtn');
 if(tapbtn)tapbtn.addEventListener('click',e=>{const on=document.body.classList.toggle('show-t');e.target.setAttribute('aria-pressed',on)});

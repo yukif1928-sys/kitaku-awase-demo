@@ -1,0 +1,71 @@
+/* ===== 2026-12-04 の変更で足した部品 ===== */
+/* ロック画面（①） */
+.ph.dark .sb{color:#fff;background:transparent;position:absolute;top:0;left:0;right:0;z-index:2}
+.ph .lock{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;padding:56px 14px 24px;color:#fff;text-align:center;
+ background:radial-gradient(circle at 30% 20%,#3a6fb0 0%,#1d4e89 40%,#0c2547 100%)}
+.ph .lock .lk-date{font-size:1.06em;font-weight:700;margin-top:6px}
+.ph .lock .lk-time{font-size:76px;font-weight:700;line-height:1.05;letter-spacing:.02em;text-shadow:0 4px 18px rgba(0,0,0,.3)}
+.ph .lock .lk-note{margin-top:28px;width:100%;text-align:left;background:rgba(255,255,255,.94);color:#1c1a17;border:0;border-radius:20px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.28);display:block}
+.ph .lock .lk-head{display:flex;align-items:center;gap:8px;font-size:.88em;color:#4f4a43}
+.ph .lock .lk-icon{width:26px;height:26px;border-radius:7px;background:#1d4e89;display:grid;place-items:center;flex:none}
+.ph .lock .lk-icon svg{width:18px;height:18px}
+.ph .lock .lk-title{font-weight:700;margin-top:6px;font-size:1.02em}
+.ph .lock .lk-body{margin-top:2px}
+.ph .lock .lk-hint{margin-top:auto;font-size:.94em;opacity:.95;display:flex;flex-direction:column;align-items:center;gap:8px}
+.ph .lock .lk-hint i{display:block;width:120px;height:5px;border-radius:3px;background:rgba(255,255,255,.8)}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateY(-4px)}}
+.ph .lock .lk-note{animation:nudge 2.4s ease-in-out 1.2s infinite}
+@media(prefers-reduced-motion:reduce){.ph .lock .lk-note{animation:none}}
+
+/* 見込みの段階（④） */
+.ph .lv{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.ph .lv-hi{color:var(--ok)}.ph .lv-mid{color:#5c4f00}.ph .lv-lo{color:var(--warn)}
+.ph .ev{display:block;font-size:.82em;color:var(--sub);margin-top:2px}
+
+/* 受け取り方のまとまり（②） */
+.ph .grp{font-weight:700;margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+.ph .opt[aria-disabled=true]{background:#efedea;border:2px dashed #8a8378;color:#5b564f;cursor:not-allowed}
+.ph .opt[aria-disabled=true] .rad{border-color:#8a8378;background:#e2ded8}
+.ph .why-off{display:flex;gap:4px;align-items:flex-start;color:#5b564f;font-size:.88em;margin-top:2px}
+
+/* 下から出るシート（③⑦） */
+.ph .sheet .stack>*+*{margin-top:10px}
+.ph .tel{font-size:1.3em;font-weight:700;letter-spacing:.03em}
+
+/* 配送会社の見本画面（③） */
+.ph .site-hd{background:#0f5c5c;color:#fff;margin:0 -18px;padding:10px 18px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.ph .mock-note{border:2px dashed #6b655c;border-radius:12px;padding:8px 12px;font-size:.88em;color:var(--sub);margin-top:12px}
+
+/* 登録の方法（⑥） */
+.ph .mail{background:#fff;border:1px solid #ddd6cc;border-radius:14px;overflow:hidden}
+.ph .mail .mh{background:#f1ede6;padding:8px 12px;font-size:.88em;color:var(--sub)}
+.ph .mail .mb{padding:12px}
+.ph .mark{background:#fff3b8;border-radius:4px;padding:0 4px;font-weight:700}
+.ph .cam{flex:1;background:#111;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:16px;padding:16px}
+.ph .cam .frame{width:86%;aspect-ratio:1.6;border:3px solid #ffd27a;border-radius:14px;display:grid;place-items:center;background:#f4f1ea;color:#1c1a17;padding:10px}
+.ph .cam .shutter{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:inset 0 0 0 4px #111}
+
+/* 1日の図の一覧（⑧） */
+.ph .tlist{list-style:none;padding:0;margin:10px 0 0}
+.ph .tlist li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #ddd6cc}
+.ph .tlist b{min-width:5.5em}
+
+/* いつもと違う日（⑨） */
+.ph .day{background:#fff;border:1px solid #ddd6cc;border-radius:14px;padding:10px 12px}
+.ph .seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ph .seg button{flex:1 1 auto;white-space:nowrap;min-height:48px;border-radius:10px;border:2px solid #b9b2a8;background:#fff;font-size:.92em;padding:4px 6px}
+.ph .seg button[aria-checked=true]{border:3px solid var(--pri);background:var(--pribg);color:var(--pri);font-weight:700}
+
+/* 記録のしかた（⑩） */
+.ph .src{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee8df}
+.ph .src.off{color:#5b564f}
+.ph .chip.gray{color:#5b564f;border-style:dashed}
+
+/* 同意画面（⑤） */
+.ph .consent li{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;list-style:none}
+.ph .consent ul{padding:0;margin:16px 0}
+.ph .consent li svg{color:var(--pri);margin-top:2px}
+
+/* 画面が変わるときの動き */
+.ph.enter .lock>*,.ph.enter .cam>*{animation:homein .6s cubic-bezier(.2,.8,.2,1) both}
+.ph.enter .lock>*:nth-child(2){animation-delay:.06s}.ph.enter .lock>*:nth-child(3){animation-delay:.18s}.ph.enter .lock>*:nth-child(4){animation-delay:.3s}

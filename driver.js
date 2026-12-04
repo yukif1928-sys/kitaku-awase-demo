@@ -17,6 +17,7 @@ swap:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14M3 14l4 4 4-4M
 bell:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 21h4" stroke="currentColor" stroke-width="2"/></svg>',
 moon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z" fill="currentColor"/></svg>',
 eyeoff:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2"/></svg>',
+gear:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2"/></svg>',
 menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.5"/></svg>',
 up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7" stroke="currentColor" stroke-width="3" fill="none"/></svg>',
 down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" stroke="currentColor" stroke-width="3" fill="none"/></svg>',
@@ -59,7 +60,7 @@ function stats(order){let t=A.clock,out=0,late=0;order.forEach(s=>{if(status(s,t
 const sugOrder=()=>SUGGEST.map(id=>A.stops.find(s=>s.id===id)).filter(s=>!s.done);
 const band=()=>`<div class="dband">${I.lock}<span>12月2日(水)の分だけ・保存不可</span><span style="margin-left:auto">K-0123</span></div>`;
 const top=(title)=>`<div class="top"><button class="btn txt" data-a="back" style="width:auto">${I.back}戻る</button><span class="ttl" style="flex:1">${title}</span></div>`;
-const menuBtn=`<button class="btn line" data-a="menu" style="width:auto;font-size:.94em;white-space:nowrap">${I.menu}メニュー</button>`;
+const menuBtn=`<button class="btn line" data-a="go" data-v="set" style="width:auto;font-size:.94em;white-space:nowrap">${I.gear}設定</button>`;
 function dayBar(s){
   const a=8,b=22,x=h=>((Math.max(a,Math.min(b,h))-a)/(b-a)*100).toFixed(2)+'%';
   const segs=(s.home||[]).map(([p,q])=>q<=a||p>=b?'':`<i class="seg-in" style="left:${x(p)};width:calc(${x(q)} - ${x(p)})"></i>`).join('');
@@ -162,6 +163,17 @@ stop(){
   <div class="bar stack"><div class="row"><button class="btn fill" data-a="done" data-v="ok" style="min-height:56px">${I.okw}渡せた</button><button class="btn line" data-a="done" data-v="ng" style="min-height:56px">不在だった</button></div>
   ${i<left().length-1?`<button class="btn line" data-a="last">最後に回す</button>`:''}</div>`;
 },
+set(){const seg=(lab,items)=>`<div style="font-weight:700;margin:16px 0 8px">${lab}</div><div class="row" role="radiogroup" aria-label="${lab}">${items}</div>`;
+  const rb=(on,txt,attr)=>`<button class="btn ${on?'fill':'line'}" role="radio" aria-checked="${on}" ${attr} style="flex:1 1 0;white-space:nowrap;padding:0 4px">${on?'✓ ':''}${txt}</button>`;
+  return `<div class="scr">${top('設定')}
+  ${seg('画面の切り替え',rb(false,'利用者用','data-a="touser"')+rb(true,'配送業者用',''))}
+  <p class="s" style="margin:6px 0 0">試作の見本として、2つの画面を行き来できます。</p>
+  ${seg('表示',Object.entries(WHO).map(([k,l])=>rb(A.who===k,l,`data-a="who2" data-v="${k}"`)).join(''))}
+  <p class="s" style="margin:6px 0 0">${A.who==='new'?'新人向け：1件ずつ案内し、道の注意と停める場所を出します。':'ベテラン向け：一覧で手早く。順番は自分で決めます。'}</p>
+  ${seg('文字の大きさ',[['標準',16],['大きい',18],['特大',21]].map(([l,v])=>rb(A.fs===v,l,`data-a="fs" data-v="${v}"`)).join(''))}
+  <button class="btn line" data-a="reset" style="margin-top:20px">試作を最初の状態に戻す</button></div>
+  <div class="bar"><button class="btn fill big" data-a="back">配達の画面にもどる</button></div>`;
+},
 end(){
   const ok=A.stops.filter(s=>s.done==='ok').length,ng=A.stops.filter(s=>s.done==='ng').length;
   return `<div class="scr">${band()}<div class="ocard" style="margin-top:16px"><div class="hd g">${I.ok}午後の便が終わりました</div>
@@ -170,15 +182,9 @@ end(){
   <ul class="elist"><li>受取人が時間を変えた：1件（${MOVED.name} → 夜の便）</li><li>受取人が置き配にした：1件（佐藤 様）</li><li>順番を変えて留守の見込みを避けた：${A.sug?'あり':'なし'}</li>${A.evented?'<li>受取人の知らせで順番を変えた：1件（渡辺 様）</li>':''}</ul>
   <p class="s" style="margin:8px 0 0">件数は試作の中だけの数です。本当に再配達が減るかは、まだ確かめていません。</p></div>
   <div class="box" style="background:#f1ede6;margin-top:14px;display:flex;gap:8px">${I.eyeoff}<span>配達が終わったので、きょうの在宅の見込みは見られなくなりました。</span></div></div>
-  <div class="bar"><button class="btn line" data-a="reset">試作を最初の状態に戻す</button></div>`;
+  <div class="bar stack"><button class="btn line" data-a="go" data-v="set">${I.gear}設定</button><button class="btn line" data-a="reset">試作を最初の状態に戻す</button></div>`;
 }};
 const sheets={
-menu(){return `<div class="row" style="justify-content:space-between"><b style="font-size:1.12em">メニュー</b><button class="btn txt" data-a="close">閉じる</button></div>
-  <div style="font-weight:700;margin:8px 0">表示</div>
-  <div class="row" role="radiogroup" aria-label="表示">${Object.entries(WHO).map(([k,l])=>`<button class="btn ${A.who===k?'fill':'line'}" role="radio" aria-checked="${A.who===k}" data-a="who2" data-v="${k}" style="flex:1 1 0;white-space:nowrap;padding:0 4px">${A.who===k?'✓ ':''}${l}</button>`).join('')}</div>
-  <div style="font-weight:700;margin:12px 0 8px">文字の大きさ</div>
-  <div class="row" role="radiogroup" aria-label="文字の大きさ">${[['標準',16],['大きい',18],['特大',21]].map(([l,v])=>`<button class="btn ${A.fs===v?'fill':'line'}" role="radio" aria-checked="${A.fs===v}" data-a="fs" data-v="${v}" style="flex:1 1 0;white-space:nowrap;padding:0 4px">${A.fs===v?'✓ ':''}${l}</button>`).join('')}</div>
-  <div class="stack" style="margin-top:14px"><a class="btn line" href="./" style="text-decoration:none">利用者用を開く</a><button class="btn line" data-a="reset">試作を最初の状態に戻す</button></div>`},
 // ベテラン：自分で選ぶ
 event(){const s=A.stops.find(x=>x.id==='s7');const i=left().indexOf(s);
   return `<div class="hd" style="justify-content:flex-start;color:var(--pri)">${I.bell}受取人からの知らせ</div>
@@ -218,7 +224,8 @@ function finish(s,v){
 ph.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
   if(a==='who'){A.who=v}
-  else if(a==='who2'){A.who=v;A.sheet=null;A.sort=false;A.arrived=false;A.stack=[homeOf()];if(v==='new'&&!A.sug){A.stops=A.stops.filter(s=>s.done).concat(sugOrder());A.sug=true}}
+  else if(a==='touser'){location.href='./';return}
+  else if(a==='who2'){const ch=A.who!==v;A.who=v;A.sheet=null;A.sort=false;if(ch)A.arrived=false;A.stack=[homeOf(),'set'];if(v==='new'&&!A.sug){A.stops=A.stops.filter(s=>s.done).concat(sugOrder());A.sug=true}}
   else if(a==='start'){if(!A.who)return;A.stack=[homeOf()];
     if(A.who==='new'){A.stops=sugOrder();A.sug=true}}
   else if(a==='go'){A.stack.push(v);A.top=true}

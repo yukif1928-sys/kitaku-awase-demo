@@ -246,6 +246,9 @@ add2(){const t=A.input;const c=/^[36]/.test(t)?'ひばり便':'かもめ運輸';
 },
 set(){
   return `<div class="scr"><div class="top"><span class="ttl">設定</span></div>
+  <div style="font-weight:700;margin-bottom:8px">画面の切り替え</div>
+  <div class="row" role="radiogroup" aria-label="画面の切り替え"><button class="btn fill" role="radio" aria-checked="true" style="flex:1 1 0;white-space:nowrap;padding:0 4px">✓ 利用者用</button><a class="btn line" role="radio" aria-checked="false" href="driver.html" style="flex:1 1 0;white-space:nowrap;padding:0 4px;text-decoration:none">配送業者用</a></div>
+  <p class="s" style="margin:6px 0 16px">試作の見本として、2つの画面を行き来できます。</p>
   <div style="font-weight:700;margin-bottom:8px">文字の大きさ</div>
   <div class="row" role="radiogroup" aria-label="文字の大きさ">${[['標準',16],['大きい',18],['特大',21]].map(([l,v])=>`<button class="btn ${A.fs===v?'fill':'line'}" role="radio" aria-checked="${A.fs===v}" data-a="fs" data-v="${v}" style="flex:1 1 0;white-space:nowrap;padding-left:4px;padding-right:4px">${A.fs===v?'✓ ':''}${l}</button>`).join('')}</div>
   <p class="s" style="margin-top:6px">アプリ全体の文字が変わります。</p>

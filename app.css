@@ -74,3 +74,7 @@
 @media(prefers-reduced-motion:reduce){.ph .lock.out{animation:none}}
 .ph.dark{background:#0c2547}
 .ph .scr,.ph .sheet{scrollbar-width:none}.ph .scr::-webkit-scrollbar,.ph .sheet::-webkit-scrollbar{display:none}
+
+/* 件数（合わない配達が何件中何件か） */
+.ph .cnt{margin-top:8px;padding:6px 10px;border-radius:10px;background:#f6f3ee;font-size:.94em}
+.ph .cnt .nw{display:inline-block}

@@ -69,3 +69,7 @@
 /* 画面が変わるときの動き */
 .ph.enter .lock>*,.ph.enter .cam>*{animation:homein .6s cubic-bezier(.2,.8,.2,1) both}
 .ph.enter .lock>*:nth-child(2){animation-delay:.06s}.ph.enter .lock>*:nth-child(3){animation-delay:.18s}.ph.enter .lock>*:nth-child(4){animation-delay:.3s}
+
+.ph .lock.out{animation:bspout .4s cubic-bezier(.4,0,.2,1) forwards}
+@media(prefers-reduced-motion:reduce){.ph .lock.out{animation:none}}
+.ph.dark{background:#0c2547}

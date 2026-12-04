@@ -256,7 +256,7 @@ add2(){const t=A.input;const c=/^[36]/.test(t)?'ひばり便':'かもめ運輸';
 set(){
   return `<div class="scr"><div class="top"><span class="ttl">設定</span></div>
   <div style="font-weight:700;margin-bottom:8px">文字の大きさ</div>
-  <div class="row" role="radiogroup" aria-label="文字の大きさ">${[['標準',16],['大きい',18],['特大',21]].map(([l,v])=>`<button class="btn ${A.fs===v?'fill':'line'}" role="radio" aria-checked="${A.fs===v}" data-a="fs" data-v="${v}">${A.fs===v?'✓ ':''}${l}</button>`).join('')}</div>
+  <div class="row" role="radiogroup" aria-label="文字の大きさ">${[['標準',16],['大きい',18],['特大',21]].map(([l,v])=>`<button class="btn ${A.fs===v?'fill':'line'}" role="radio" aria-checked="${A.fs===v}" data-a="fs" data-v="${v}" style="flex:1 1 0;white-space:nowrap;padding-left:4px;padding-right:4px">${A.fs===v?'✓ ':''}${l}</button>`).join('')}</div>
   <p class="s" style="margin-top:6px">アプリ全体の文字が変わります。</p>
   <button class="card row" data-a="rec" role="switch" aria-checked="${A.rec}" style="width:100%;text-align:left;margin-top:16px;min-height:72px"><span style="flex:1"><b>家の出入りの記録</b><br><span class="${A.rec?'g':'w'}" style="font-weight:700">いま：${A.rec?'記録中':'止めています'}</span></span><span class="sw ${A.rec?'on':''}" aria-hidden="true"></span></button>
   ${A.rec?'':`<div class="box" style="background:var(--warnbg);margin-top:10px;display:flex;gap:6px"><span class="w" style="flex:none">${I.warn}</span><span>記録を止めているあいだは、新しい荷物の「合う・合わない」を確かめられません。</span></div>`}

@@ -33,9 +33,9 @@ const WEEK=[['12月2日(水)','水'],['12月3日(木)','木'],['12月4日(金)',
 const LOG0=[['11月30日(月)','8:05','19:20'],['11月29日(日)','—','—'],['11月28日(土)','10:30','15:10'],['11月27日(金)','8:10','19:40'],['11月26日(木)','—','—'],['11月25日(水)','8:12','19:05'],['11月24日(火)','8:00','19:15']];
 const fresh=()=>({
   parcels:[
-   {id:'p1',carrier:'かもめ運輸',trk:'401234567890',day:'あした',date:'12月2日(水)',wd:'水',s:14,e:16,st:'mis',chosen:null,reason:'ふだん 19時すぎに帰宅しています。'},
+   {id:'p1',carrier:'かもめ運輸',trk:'401234567890',day:'あした',date:'12月2日(水)',wd:'水',s:14,e:16,st:'mis',chosen:null,reason:'ふだんの帰宅は 19時すぎです。'},
    {id:'p2',carrier:'ひばり便',trk:'512345678901',day:'12月4日(金)',date:'12月4日(金)',wd:'金',s:19,e:21,st:'ok',chosen:null},
-   {id:'p3',carrier:'ひばり便',trk:'623456789012',day:'12月4日(金)',date:'12月4日(金)',wd:'金',s:8,e:12,st:'mis',chosen:null,cod:true,reason:'ふだん 8時10分ごろに家を出ています。'}],
+   {id:'p3',carrier:'ひばり便',trk:'623456789012',day:'12月4日(金)',date:'12月4日(金)',wd:'金',s:8,e:12,st:'mis',chosen:null,cod:true,reason:'ふだんは 8:10ごろに出かけます。'}],
   stack:['splash'],cur:'p1',slot:0,fs:16,rec:false,consented:false,hasData:false,input:'',err:null,tried:false,toast:null,sheet:null,siteDone:false,
   week:{},log:LOG0.map(x=>x.slice()),enter:false});
 let A=fresh();
@@ -50,16 +50,16 @@ const lv=k=>`<span class="lv ${LV[k][2]}">家にいる見込み：${LV[k][0]} ${
 function slotsFor(p){
   const h=HABIT[p.wd]||{n:5,b19:4,b18:2};const [nd,nwd]=NEXT[p.wd]||['次の日',''];const hn=HABIT[nwd]||{n:4,am:3};
   return [
-   {k:'time',t:'同じ日の 19〜21時',short:'19〜21時',s:19,e:21,lv:'hi',rec:true,ev:`${p.wd}曜日の記録 ${h.n}回のうち${h.b19}回、19時30分には家にいた`},
-   {k:'time',t:'同じ日の 18〜20時',short:'18〜20時',s:18,e:20,lv:'mid',ev:`${p.wd}曜日の記録 ${h.n}回のうち${h.b18}回、18時30分には家にいた`},
-   {k:'time',t:`次の日 ${nd} 午前中`,short:`${nd} 午前中`,s:8,e:12,next:[nd,nwd],lv:'hi',ev:`${nwd}曜日の記録 ${hn.n}回のうち${hn.am}回、8時30分には家にいた`},
-   {k:'away',t:'玄関の前に置いてもらう（置き配）',short:'置き配',ok:!p.cod,sub:p.cod?'代金引換のため使えません':'この荷物は使えます'},
-   {k:'away',t:'宅配ボックス',short:'宅配ボックス',ok:!p.cod,sub:p.cod?'代金引換のため使えません（仮）':'マンションのボックス'},
-   {k:'away',t:'コンビニで受け取る',short:'コンビニ受け取り',ok:!p.cod,sub:p.cod?'代金引換のため使えません（仮）':'駅前店（家から徒歩3分）'}];
+   {k:'time',t:'同じ日の 19〜21時',short:'19〜21時',s:19,e:21,lv:'hi',rec:true,ev:`${p.wd}曜の記録 ${h.n}回中${h.b19}回、19:30に家にいた`},
+   {k:'time',t:'同じ日の 18〜20時',short:'18〜20時',s:18,e:20,lv:'mid',ev:`${p.wd}曜の記録 ${h.n}回中${h.b18}回、18:30に家にいた`},
+   {k:'time',t:`次の日 ${nd} 午前中`,short:`${nd} 午前中`,s:8,e:12,next:[nd,nwd],lv:'hi',ev:`${nwd}曜の記録 ${hn.n}回中${hn.am}回、8:30に家にいた`},
+   {k:'away',t:'置き配（玄関の前）',short:'置き配',ok:!p.cod,sub:p.cod?'代金引換のため使えません':'この荷物は使えます'},
+   {k:'away',t:'宅配ボックス',short:'宅配ボックス',ok:!p.cod,sub:p.cod?'代金引換のため使えません':'マンションのボックス'},
+   {k:'away',t:'コンビニで受け取る',short:'コンビニ受け取り',ok:!p.cod,sub:p.cod?'代金引換のため使えません':'駅前店（家から徒歩3分）'}];
 }
 const top=(title,backLabel='戻る',right='')=>`<div class="top"><button class="btn txt" data-a="back" style="width:auto">${I.back}${backLabel}</button><span class="ttl" style="flex:1">${title}</span>${right}</div>`;
 const tabs=on=>`<nav class="tabs" aria-label="画面の切り替え">${[['home','home','きょう'],['list','box','荷物'],['set','gear','設定']].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" ${on===k?'aria-current="page"':''}>${I[i]}${l}</button>`).join('')}</nav>`;
-const steps=n=>`<div class="steps" aria-label="2つのうち${n}つめ">${['選ぶ','配送会社で変更'].map((t,i)=>`<div class="${i+1===n?'on':i+1<n?'done':''}">${i+1<n?'✓ ':''}${i+1}. ${t}</div>`).join('')}</div>`;
+const steps=n=>`<div class="steps" aria-label="2つのうち${n}つめ">${['選ぶ','配送業者で変更'].map((t,i)=>`<div class="${i+1===n?'on':i+1<n?'done':''}">${i+1<n?'✓ ':''}${i+1}. ${t}</div>`).join('')}</div>`;
 function dayMode(p){const w=A.week[p.date];if(w==='home')return'home';if(w==='away')return'away';return['木','土','日'].includes(p.wd)?'home':'off'}
 function timeline(p){
   const T0=6,ph=42,y=h=>(h-T0)/2*ph+8,H=y(24),mode=dayMode(p);
@@ -72,12 +72,12 @@ function timeline(p){
   const rec=mis?`<div style="position:absolute;left:calc(3.6em + 40% + 10px);right:0;top:${y(19)}px;height:${y(21)-y(19)}px;border:2px dashed var(--ok);border-radius:6px;padding:2px 8px;font-size:.8125em"><b class="g">おすすめ</b><br>19〜21時へ</div>`:'';
   const out='border:1px solid #6b655c;background:repeating-linear-gradient(45deg,#e4dfd7 0 3px,#fff 3px 8px)';
   const body=mode==='off'?blk(6,8.17,'background:var(--ok);color:#fff','家（〜8:10）')+blk(8.17,19.17,out,'<span style="background:#fff;padding:0 2px">外出の見込み</span>')+blk(19.17,24,'background:var(--ok);color:#fff','家（19:10ごろ〜）')
-    :mode==='away'?blk(6,24,out,'<span style="background:#fff;padding:0 2px">一日いない（教えてもらった日）</span>')
-    :blk(6,24,'background:var(--ok);color:#fff',A.week[p.date]==='home'?'家にいる（教えてもらった日）':'家にいる見込み（この曜日はふだん家にいる日・仮）');
-  const desc=mode==='off'?'8時10分まで家、19時10分ごろまで外出、その後は家':mode==='away'?'一日いない':'一日じゅう家';
+    :mode==='away'?blk(6,24,out,'<span style="background:#fff;padding:0 2px">一日いない（予定）</span>')
+    :blk(6,24,'background:var(--ok);color:#fff',A.week[p.date]==='home'?'家にいる（予定）':'家にいる見込み');
+  const desc=mode==='off'?'8:10まで家、19:10ごろまで外出、その後は家':mode==='away'?'一日いない':'一日じゅう家';
   const legend=`<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:.8125em;margin:4px 0 8px"><span class="row" style="gap:4px"><i style="width:18px;height:14px;background:var(--ok);border-radius:3px"></i>家にいる見込み</span><span class="row" style="gap:4px"><i style="width:18px;height:14px;border:1px solid #6b655c;background:repeating-linear-gradient(45deg,#6b655c 0 2px,#fff 2px 6px)"></i>外出の見込み</span><span class="row" style="gap:4px"><i style="width:18px;height:14px;border:3px solid var(--warn)"></i>配達の時間</span></div>`;
   const h=HABIT[p.wd];
-  const basis=mode==='off'&&h?`<p class="s" style="margin:10px 0 0">${p.wd}曜日の記録 ${h.n}回から出した見込みです（家を出る 8:10ごろ・帰る 19:10ごろ）。</p>`:A.week[p.date]?`<p class="s" style="margin:10px 0 0">「いつもと違う日」で教えてもらった予定です。</p>`:h?`<p class="s" style="margin:10px 0 0">${p.wd}曜日の記録 ${h.n}回から出した見込みです。</p>`:'';
+  const basis=mode==='off'&&h?`<p class="s" style="margin:10px 0 0">${p.wd}曜の記録 ${h.n}回から計算（外出 8:10ごろ・帰宅 19:10ごろ）</p>`:A.week[p.date]?`<p class="s" style="margin:10px 0 0">「いつもと違う日」の予定です</p>`:h?`<p class="s" style="margin:10px 0 0">${p.wd}曜の記録 ${h.n}回から計算</p>`:'';
   const list=A.fs>=21?`<ul class="tlist" aria-label="時刻の一覧">${mode==='off'?'<li><b>8:10ごろ</b>家を出る</li><li><b>19:10ごろ</b>帰る</li>':`<li><b>一日</b>${mode==='away'?'家にいない':'家にいる'}</li>`}<li><b>${tlabel(p)}</b>配達（${lab}${away?'・'+p.chosen:''}）</li></ul>`:'';
   return `${legend}<div class="tl" role="img" aria-label="${p.date}の見込み。${desc}。配達は${tlabel(p)}で${mis?'家にいない時間と重なります':'家にいる時間です'}。" style="height:${H}px">${hrs}${body}${dv}${rec}</div>${basis}${list}`;
 }
@@ -100,43 +100,43 @@ splash(){return `<div class="bsp" role="status" aria-label="帰宅あわせを�
 <div class="bsp-logo" aria-hidden="true"><svg style="width:132px;height:132px" viewBox="0 0 112 112"><path d="M10 54 56 14l46 40v48H10z" fill="#fff"/><circle cx="56" cy="68" r="25" fill="#1d4e89"/><circle cx="56" cy="68" r="19" fill="#fff"/><g class="bsp-hand"><path d="M56 68V54" stroke="#1d4e89" stroke-width="5" stroke-linecap="round"/></g><path d="M56 68l9 6" stroke="#1d4e89" stroke-width="5" stroke-linecap="round"/><circle cx="56" cy="68" r="3.5" fill="#f2a93b"/></svg></div>
 <div class="bsp-name" aria-hidden="true">${'帰宅あわせ'.split('').map((c,i)=>`<span style="animation-delay:${.55+i*.08}s">${c}</span>`).join('')}</div>
 <div class="bsp-tag">合わない日だけ、<b>先に</b>知らせます</div>
-<div class="bsp-load"><div class="bsp-bar" aria-hidden="true"><i></i></div><span>読みこんでいます…</span></div></div>`},
+<div class="bsp-load"><div class="bsp-bar" aria-hidden="true"><i></i></div><span>読み込み中…</span></div></div>`},
 consent(){
   return `<div class="scr consent"><div style="margin-top:20px;color:var(--pri)">${I.clock.replace('<svg','<svg style="width:56px;height:56px"')}</div>
-  <h2 style="font-size:1.45em;line-height:1.35;margin:12px 0 0">帰宅の時刻を<br>記録してもよいですか？</h2>
+  <h2 style="font-size:1.45em;line-height:1.35;margin:12px 0 0">帰宅の時刻を<br>記録しますか？</h2>
   <ul>
-   <li>${I.clock}<span>記録するのは<b>「家を出た時刻・帰った時刻」だけ</b>です</span></li>
-   <li>${I.pin}<span><b>どこへ行ったかは記録しません</b></span></li>
-   <li>${I.device}<span>これまでの記録は、<b>このスマホの中</b>に残します</span></li>
-   <li>${I.box}<span><b>配達の当日の情報だけ</b>を、ドライバーに伝えるためにクラウドに保存します</span></li>
+   <li>${I.clock}<span>記録するのは<b>家を出た・帰った時刻だけ</b></span></li>
+   <li>${I.pin}<span><b>行き先は記録しません</b></span></li>
+   <li>${I.device}<span>記録は<b>このスマホの中</b>に残します</span></li>
+   <li>${I.box}<span><b>配達当日の情報だけ</b>をクラウドに保存し、ドライバーに伝えます</span></li>
   </ul>
-  <p class="s">記録は、配達の時間と合うかを確かめ、ドライバーに伝えるためだけに使います。設定からいつでも止められ、すべて消せます。</p></div>
-  <div class="bar stack"><button class="btn fill big" data-a="consent" data-v="yes">記録をはじめる</button><button class="btn line" data-a="consent" data-v="no">あとで決める</button></div>`;
+  <p class="s">設定からいつでも止めたり、消したりできます。</p></div>
+  <div class="bar stack"><button class="btn fill big" data-a="consent" data-v="yes">記録を始める</button><button class="btn line" data-a="consent" data-v="no">あとで決める</button></div>`;
 },
 later(){
   return `<button class="lock" data-a="later2" style="border:0;justify-content:center;gap:14px;cursor:pointer;font:inherit" aria-label="数日後。押すと次へ進みます">
   <div style="font-size:2.4em;font-weight:700;letter-spacing:.1em">数日後…</div>
   <div style="font-size:1.06em">帰宅の記録がたまってきました</div>
-  <div class="s" style="color:#fff;opacity:.9">画面を押すと次へ進みます</div></button>`;
+  <div class="s" style="color:#fff;opacity:.9">押すと次へ進みます</div></button>`;
 },
 lock(){
   return `<div class="lock"><div style="opacity:.9">${I.lock.replace('<svg','<svg style="width:20px;height:20px"')}</div>
   <div><div class="lk-date">12月1日(火)</div><div class="lk-time">20:00</div></div>
-  <button class="lk-note" data-a="open" aria-label="帰宅あわせの通知。あしたの荷物、家にいない時間に届きそうです。かもめ運輸 14〜16時。ふだんの帰宅 19時すぎ。タップして開く">
+  <button class="lk-note" data-a="open" aria-label="帰宅あわせの通知。あしたの荷物、家にいない時間に届きそうです。かもめ運輸 14〜16時。ふだんの帰宅 19時すぎ。押して開く">
    <span class="lk-head"><span class="lk-icon">${I.appicon}</span><b style="color:#1c1a17">帰宅あわせ</b><span style="margin-left:auto">いま</span></span>
    <span class="lk-title" style="display:block">あしたの荷物、家にいない時間に届きそうです</span>
    <span class="lk-body" style="display:block">かもめ運輸 14〜16時／ふだんの帰宅 19時すぎ</span></button>
-  <div class="lk-hint"><span>通知をタップすると開きます</span><i aria-hidden="true"></i></div></div>`;
+  <div class="lk-hint"><span>通知を押して開きます</span><i aria-hidden="true"></i></div></div>`;
 },
 home(){
   const head=`<div class="top"><span class="s" style="font-size:.94em">12月1日(火)</span><button class="btn line" data-a="menu" style="width:auto;font-size:.94em">${I.menu}メニュー</button></div>`;
-  if(!A.rec&&!A.hasData)return `<div class="scr">${head}<div class="card" style="text-align:center;border:3px solid var(--line)"><div class="hd" style="color:var(--sub)">${I.wait}まだ確かめられません</div><p style="margin:10px 0 0">記録がまだないので、合うかどうかを確かめられません。</p></div>
-   <button class="btn fill big" data-a="startrec" style="margin-top:16px">記録をはじめる</button>
-   <p class="s" style="margin-top:10px;text-align:center">記録するのは、家を出た時刻・帰った時刻だけです。</p></div>${tabs('home')}`;
+  if(!A.rec&&!A.hasData)return `<div class="scr">${head}<div class="card" style="text-align:center;border:3px solid var(--line)"><div class="hd" style="color:var(--sub)">${I.wait}まだ確かめられません</div><p style="margin:10px 0 0">記録がまだないため、確かめられません。</p></div>
+   <button class="btn fill big" data-a="startrec" style="margin-top:16px">記録を始める</button>
+   <p class="s" style="margin-top:10px;text-align:center">記録するのは、家を出た・帰った時刻だけです。</p></div>${tabs('home')}`;
   const mis=A.parcels.filter(p=>p.st==='mis');const nxt=A.parcels.filter(p=>p.st!=='mis')[0];
   let body;
   if(mis.length){const p=mis[0];A.cur=p.id;
-   body=`<div class="wcard"><div class="hd w">${I.warn}合わない配達があります</div><div class="cnt"><span class="nw">登録した荷物 <b>${A.parcels.length}件</b>のうち、</span><span class="nw">合わないのは <b class="w">${mis.length}件</b></span></div>
+   body=`<div class="wcard"><div class="hd w">${I.warn}合わない配達があります</div><div class="cnt"><span class="nw">荷物 <b>${A.parcels.length}件</b>のうち</span> <span class="nw">合わない <b class="w">${mis.length}件</b></span></div>
    <div style="margin-top:10px">${p.day} ${p.date===p.day?'':p.date}</div><div class="huge">${tlabel(p)}</div>
    <div class="s">${p.carrier}の荷物（伝票 …${p.trk.slice(-4)}）</div>
    <div class="box" style="background:var(--warnbg);margin-top:12px">この時間は<b>家にいない見込み</b>です。<br>${p.reason||''}</div>
@@ -144,10 +144,10 @@ home(){
    <div style="font-weight:700;margin:16px 0 8px;text-align:center">どうしますか？</div>
    <div class="stack"><button class="btn fill big" data-a="go" data-v="slot" style="flex-direction:column;gap:0">受け取り方を変える<span style="font-size:.78em;font-weight:400">おすすめ：同じ日の 19〜21時</span></button>
    <button class="btn line big" data-a="keep">このままでよい</button></div>
-   <div class="s" style="text-align:center;margin-top:10px">合わない ${mis.length}件のうち 1件目　・　あとで選び直せます</div>`;
+   ${mis.length>1?`<div class="s" style="text-align:center;margin-top:10px">${mis.length}件中 1件目</div>`:''}`;
   }else{
-   body=`<div class="ocard"><div class="hd g">${I.ok}いま対応が必要な荷物はありません</div><div class="cnt"><span class="nw">登録した荷物 <b>${A.parcels.length}件</b>のうち、</span><span class="nw">合わないのは <b>0件</b></span></div>
-   <p style="margin:10px 0 0">${A.parcels.some(p=>p.chosen)?'合わない配達は、受け取り方を変えたか「このままでよい」を選んであります。':'登録した荷物は、家にいる見込みの時間に届く予定です。'}</p></div>
+   body=`<div class="ocard"><div class="hd g">${I.ok}対応が必要な荷物はありません</div><div class="cnt"><span class="nw">荷物 <b>${A.parcels.length}件</b>のうち</span> <span class="nw">合わない <b>0件</b></span></div>
+   <p style="margin:10px 0 0">${A.parcels.some(p=>p.chosen)?'合わない配達は、すべて対応ずみです。':'どの荷物も、家にいる時間に届く見込みです。'}</p></div>
    ${nxt?`<div class="card" style="margin-top:16px"><div class="s">次に届く荷物</div><div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-top:4px"><b style="font-size:1.12em">${nxt.date} ${tlabel(nxt)}</b>${chip(nxt)}</div><div class="s">${nxt.carrier}（伝票 …${nxt.trk.slice(-4)}）${nxt.chosen&&!nxt.chosen.startsWith('時間')?`　${nxt.chosen}`:''}</div>
    <button class="btn line" data-a="why2" data-v="${nxt.id}" style="margin-top:12px">${I.chart}1日の図で見る</button></div>`:''}
    <button class="btn fill big" data-a="go" data-v="addpick" style="margin-top:16px">${I.plus}荷物を登録</button>`;
@@ -167,22 +167,22 @@ slot(){const p=P(A.cur);const L=slotsFor(p);
   <div class="stack" role="radiogroup" aria-label="時間を変える">${L.slice(0,3).map((s,i)=>opt(s,i)).join('')}</div>
   ${L.length>3?`<div class="grp">${I.box}家にいなくても受け取る</div>
   <div class="stack" role="radiogroup" aria-label="家にいなくても受け取る">${L.slice(3).map((s,i)=>opt(s,i+3)).join('')}</div>`:''}
-  <p class="s" style="margin-top:12px">見込みは、配達の時間帯が始まって30分以内に家にいた回数から出しています。</p></div>
-  <div class="bar"><button class="btn fill big" data-a="go" data-v="carrier">これで、配送会社の画面へ</button></div>`;
+  <p class="s" style="margin-top:12px">見込みは、時間帯の最初の30分に家にいた回数から計算しています。</p></div>
+  <div class="bar"><button class="btn fill big" data-a="go" data-v="carrier">配送業者の画面へ進む</button></div>`;
 },
 carrier(){const p=P(A.cur);const s=slotsFor(p)[A.slot];
-  return `<div class="scr">${top('配送会社で変更')}${steps(2)}
+  return `<div class="scr">${top('配送業者で変更')}${steps(2)}
   <div class="card stack"><div><b>① 伝票番号をコピーする</b></div><div style="font-size:1.5em;font-weight:700;letter-spacing:.04em">${pretty(p.trk)}</div>
   <button class="btn line" data-a="copy">${I.copy}番号をコピーする</button></div>
-  <div class="card stack" style="margin-top:12px"><div><b>② ${p.carrier}の画面で変更する</b></div><p style="margin:0">番号を貼り付けて「${s.short}」を選びます。帰宅あわせが代わりに変更することはありません。</p>
+  <div class="card stack" style="margin-top:12px"><div><b>② ${p.carrier}の画面で変更する</b></div><p style="margin:0">伝票番号を貼り付けて「${s.short}」を選びます。</p>
   <button class="btn line" data-a="go" data-v="site">${I.open}${p.carrier}の画面を開く</button>
-  ${A.siteDone?`<div class="g" style="display:flex;gap:6px;align-items:center;font-weight:700">${I.ok}見本の画面で「${s.short}」に変更しました</div>`:''}</div></div>
+  ${A.siteDone?`<div class="g" style="display:flex;gap:6px;align-items:center;font-weight:700">${I.ok}「${s.short}」に変更しました（見本）</div>`:''}</div></div>
   <div class="bar stack"><button class="btn fill big" data-a="done">${I.ok}変更できた</button><button class="btn line" data-a="fail">うまくいかなかった</button><button class="btn txt" data-a="later" style="margin:8px auto 0;text-decoration:underline">あとでやる</button></div>`;
 },
 site(){const p=P(A.cur);const s=slotsFor(p)[A.slot];
-  return `<div class="scr">${top('配送会社の画面（見本）')}
+  return `<div class="scr">${top('配送業者の画面（見本）')}
   <div class="site-hd"><span>${p.carrier}</span><span style="font-weight:400;font-size:.88em">お届け予定の変更</span></div>
-  <div class="mock-note">これは試作用の見本です。本物の配送会社のページではありません。</div>
+  <div class="mock-note">試作用の見本です。本物のページではありません。</div>
   <div class="card" style="margin-top:12px"><div class="s">お問い合わせ伝票番号</div><div style="font-size:1.25em;font-weight:700">${pretty(p.trk)}</div><div class="g s" style="font-weight:700">貼り付けました</div></div>
   <div class="card" style="margin-top:12px"><div class="s">お届け方法・日時</div><div style="font-weight:700;font-size:1.1em">${s.k==='time'?(s.next?s.next[0]+' 午前中':p.date+' '+s.short):s.short}</div></div></div>
   <div class="bar"><button class="btn fill big" data-a="siteok" style="background:#0f5c5c">この内容で変更する</button></div>`;
@@ -195,30 +195,30 @@ list(){
 addpick(){
   return `<div class="scr">${top('荷物を登録')}
   <p style="margin:4px 0 16px">どの方法で登録しますか？</p>
-  <div class="stack"><button class="btn fill big" data-a="go" data-v="mail" style="flex-direction:column;gap:0"><span class="row" style="gap:6px">${I.mail}配達予定メールから取り込む</span><span style="font-size:.78em;font-weight:400">いちばん手間がかかりません</span></button>
+  <div class="stack"><button class="btn fill big" data-a="go" data-v="mail" style="flex-direction:column;gap:0"><span class="row" style="gap:6px">${I.mail}配達予定メールから取り込む</span><span style="font-size:.78em;font-weight:400">いちばん簡単です</span></button>
   <button class="btn line big" data-a="go" data-v="cam">${I.camera}伝票の写真を撮る</button>
   <button class="btn txt" data-a="manual" style="margin:8px auto 0;text-decoration:underline">番号を手で入れる</button></div>
-  <p class="s" style="margin-top:16px">メールの共有は、配送会社や通販のお知らせメールを「共有」から帰宅あわせに送る使い方です（試作では見本を出します）。</p></div>`;
+  <p class="s" style="margin-top:16px">お知らせメールを「共有」から帰宅あわせに送ります。</p></div>`;
 },
 mail(){
   return `<div class="scr">${top('メールから取り込む')}
-  <div class="box" style="background:var(--okbg);display:flex;gap:6px"><span class="g" style="flex:none">${I.ok}</span><span><b>メールの共有で、この荷物が届きました</b></span></div>
+  <div class="box" style="background:var(--okbg);display:flex;gap:6px"><span class="g" style="flex:none">${I.ok}</span><span><b>メールから荷物を読み取りました</b></span></div>
   <div class="mail" style="margin-top:12px"><div class="mh">差出人：かもめ運輸 お届け予定のお知らせ（見本）</div>
   <div class="mb">お荷物のお届け予定をお知らせします。<br>お問い合わせ伝票番号：<span class="mark">5678-9012-3456</span><br>お届け予定：<span class="mark">12月3日(木) 午前中</span></div></div>
-  <div class="card" style="margin-top:12px"><div class="s">自動で入った伝票番号</div><div style="font-size:1.25em;font-weight:700">5678-9012-3456</div></div></div>
-  <div class="bar stack"><button class="btn fill big" data-a="take" data-from="mail" data-v="567890123456">この番号で次へ</button><button class="btn line" data-a="back">ちがう方法にする</button></div>`;
+  <div class="card" style="margin-top:12px"><div class="s">読み取った伝票番号</div><div style="font-size:1.25em;font-weight:700">5678-9012-3456</div></div></div>
+  <div class="bar stack"><button class="btn fill big" data-a="take" data-from="mail" data-v="567890123456">この番号で次へ</button><button class="btn line" data-a="back">違う方法にする</button></div>`;
 },
 cam(){
-  return `<div class="cam"><div style="font-weight:700">伝票の番号が枠に入るように写してください</div>
+  return `<div class="cam"><div style="font-weight:700">伝票番号を枠に入れて撮ってください</div>
   <div class="frame" aria-label="カメラの画面（見本）"><div style="text-align:center"><div class="s">お問い合わせ伝票番号</div><div style="font-size:1.3em;font-weight:700;letter-spacing:.04em">3456-7890-1234</div><div class="s">ひばり便（見本の伝票）</div></div></div>
-  <div style="font-size:.88em;opacity:.9">試作では、撮ると番号を読み取ったことにして次へ進みます</div>
+  <div style="font-size:.88em;opacity:.9">試作では、撮ると次へ進みます</div>
   <button class="shutter" data-a="take" data-v="345678901234" aria-label="撮影する"></button>
   <button class="btn txt" data-a="back" style="color:#fff;width:auto">やめる</button></div>`;
 },
 add(){const bad=!!A.err;
   return `<div class="scr">${top('','戻る','<span class="s">2つのうち 1つめ</span>')}
   <label for="trk" style="display:block;font-size:1.5em;font-weight:700;line-height:1.35">伝票番号を<br>入れてください</label>
-  <p class="s" id="trkh" style="margin:4px 0 14px">数字だけで大丈夫です。区切りは自動で入ります。全角の数字も使えます。</p>
+  <p class="s" id="trkh" style="margin:4px 0 14px">数字だけ入れてください。区切りは自動で入ります。</p>
   <input id="trk" class="inp${bad?' bad':''}" inputmode="numeric" autocomplete="off" aria-describedby="trkh trke" aria-invalid="${bad}" value="${fmt(A.input)}">
   <div class="s" style="margin-top:6px">いま ${A.input.length}けた（12けた）</div>
   <div id="trke" style="margin-top:10px">${bad?errBox(A.err):''}</div>
@@ -230,17 +230,17 @@ add2(){const t=A.input;const c=/^[36]/.test(t)?'ひばり便':'かもめ運輸';
    return `<div class="scr">${top('')}
   <div style="font-size:1.5em;font-weight:700;line-height:1.35">この荷物で<br>よいですか？</div>
   <div class="card" style="margin-top:14px"><div class="s">伝票番号</div><div style="font-size:1.25em;font-weight:700">${pretty(t)}</div>
-  <div class="s" style="margin-top:8px">配送会社</div><div style="font-weight:700">かもめ運輸（メールから）</div>
+  <div class="s" style="margin-top:8px">配送業者</div><div style="font-weight:700">かもめ運輸（メールから）</div>
   <div class="s" style="margin-top:8px">お届け予定</div><div style="font-weight:700">12月3日(木) 午前中</div></div>
-  <div class="box" style="margin-top:12px;background:var(--okbg);border:2px solid var(--ok)"><div class="g" style="font-weight:700;display:flex;gap:6px;align-items:center">${I.ok}合う：家にいる時間に届きます</div><div style="margin-top:4px">${lv('hi')}<span class="ev">木曜日の記録 5回のうち4回、8時30分には家にいた</span></div></div>
-  <p class="s" style="margin-top:12px">配達予定は、メールの内容から読み取ります。</p>
+  <div class="box" style="margin-top:12px;background:var(--okbg);border:2px solid var(--ok)"><div class="g" style="font-weight:700;display:flex;gap:6px;align-items:center">${I.ok}合う：家にいる時間に届きます</div><div style="margin-top:4px">${lv('hi')}<span class="ev">木曜の記録 5回中4回、8:30に家にいた</span></div></div>
+  <p class="s" style="margin-top:12px">配達予定はメールから読み取りました。</p>
   <button class="btn fill big" data-a="reg" style="margin-top:8px">登録する</button>
-  <button class="btn line" data-a="other" style="margin-top:12px">ちがう方法にする</button></div>`;}
+  <button class="btn line" data-a="other" style="margin-top:12px">違う方法にする</button></div>`;}
   return `<div class="scr">${top('','戻る','<span class="s">2つのうち 2つめ</span>')}
   <div style="font-size:1.5em;font-weight:700;line-height:1.35">この荷物で<br>よいですか？</div>
   <div class="card" style="margin-top:14px"><div class="s">伝票番号</div><div style="font-size:1.25em;font-weight:700">${pretty(t)}</div>
-  <div class="s" style="margin-top:8px">配送会社（番号から判断・仮）</div><div style="font-weight:700">${c}</div></div>
-  <p class="s" style="margin-top:12px">登録すると、配達予定を配送会社の公開情報から読み取り、帰宅の見込みと合うかを確かめます（試作では仮の予定を使います）。</p>
+  <div class="s" style="margin-top:8px">配送業者（番号から判断）</div><div style="font-weight:700">${c}</div></div>
+  <p class="s" style="margin-top:12px">登録すると、配達予定を調べて、家にいる時間と合うかを確かめます。</p>
   <button class="btn fill big" data-a="reg" style="margin-top:8px">登録する</button>
   <button class="btn line" data-a="back" style="margin-top:12px">番号を直す</button></div>`;
 },
@@ -248,29 +248,28 @@ set(){
   return `<div class="scr"><div class="top"><span class="ttl">設定</span></div>
   <div style="font-weight:700;margin-bottom:8px">画面の切り替え</div>
   <div class="row" role="radiogroup" aria-label="画面の切り替え"><button class="btn fill" role="radio" aria-checked="true" style="flex:1 1 0;white-space:nowrap;padding:0 4px">✓ 利用者用</button><a class="btn line" role="radio" aria-checked="false" href="driver.html" style="flex:1 1 0;white-space:nowrap;padding:0 4px;text-decoration:none">配送業者用</a></div>
-  <p class="s" style="margin:6px 0 16px">試作の見本として、2つの画面を行き来できます。</p>
+  <div style="height:16px"></div>
   <div style="font-weight:700;margin-bottom:8px">文字の大きさ</div>
   <div class="row" role="radiogroup" aria-label="文字の大きさ">${[['標準',16],['大きい',18],['特大',21]].map(([l,v])=>`<button class="btn ${A.fs===v?'fill':'line'}" role="radio" aria-checked="${A.fs===v}" data-a="fs" data-v="${v}" style="flex:1 1 0;white-space:nowrap;padding-left:4px;padding-right:4px">${A.fs===v?'✓ ':''}${l}</button>`).join('')}</div>
-  <p class="s" style="margin-top:6px">アプリ全体の文字が変わります。</p>
+  
   <button class="card row" data-a="rec" role="switch" aria-checked="${A.rec}" style="width:100%;text-align:left;margin-top:16px;min-height:72px"><span style="flex:1"><b>家の出入りの記録</b><br><span class="${A.rec?'g':'w'}" style="font-weight:700">いま：${A.rec?'記録中':'止めています'}</span></span><span class="sw ${A.rec?'on':''}" aria-hidden="true"></span></button>
-  ${A.rec?'':`<div class="box" style="background:var(--warnbg);margin-top:10px;display:flex;gap:6px"><span class="w" style="flex:none">${I.warn}</span><span>記録を止めているあいだは、新しい荷物の「合う・合わない」を確かめられません。</span></div>`}
+  ${A.rec?'':`<div class="box" style="background:var(--warnbg);margin-top:10px;display:flex;gap:6px"><span class="w" style="flex:none">${I.warn}</span><span>止めている間は、合うかどうかを確かめられません。</span></div>`}
   <div class="card" style="margin-top:12px"><b>記録のしかた</b>
    <div class="src" style="margin-top:8px">${I.device}<span style="flex:1">スマホの位置</span><span class="chip ${A.rec?'g':'s'}">${A.rec?I.ok+'いま使用中':'止めています'}</span></div>
    <div class="src off">${I.door}<span style="flex:1">玄関のドアセンサー</span><span class="chip gray">連携予定</span></div>
    <div class="src off">${I.key}<span style="flex:1">スマートロック</span><span class="chip gray">連携予定</span></div></div>
   <div class="row" style="margin-top:12px"><button class="btn line" data-a="go" data-v="log">記録を見る</button><button class="btn line" data-a="wipe" style="color:var(--err);border-color:var(--err)">記録をすべて消す</button></div>
-  <div class="card" style="margin-top:12px"><b>知らせるタイミング</b><br><span class="s">前の日の 20時（仮）</span></div></div>${tabs('set')}`;
+  <div class="card" style="margin-top:12px"><b>知らせるタイミング</b><br><span class="s">前の日の 20時</span></div></div>${tabs('set')}`;
 },
 log(){
   return `<div class="scr">${top('家の出入りの記録')}
-  <p class="s" style="margin:0 0 10px">記録しているのは、家を出た時刻・帰った時刻だけです。どこへ行ったかは記録していません。</p>
-  ${A.log.length?`<div class="card" style="padding:4px 14px"><ul class="tlist" style="margin:0">${A.log.map(([d,o,i])=>`<li style="justify-content:space-between;flex-wrap:wrap"><b>${d}</b><span>${o==='—'?'一日 家にいた':`出 ${o}　帰 ${i}`}</span></li>`).join('')}</ul></div>`:`<div class="card" style="text-align:center">記録はありません</div>`}
-  <p class="s" style="margin-top:10px">表示しているのは仮の記録です。</p></div>`;
+  <p class="s" style="margin:0 0 10px">記録は家を出た・帰った時刻だけです。行き先は記録していません。</p>
+  ${A.log.length?`<div class="card" style="padding:4px 14px"><ul class="tlist" style="margin:0">${A.log.map(([d,o,i])=>`<li style="justify-content:space-between;flex-wrap:wrap"><b>${d}</b><span>${o==='—'?'一日 家にいた':`出 ${o}　帰 ${i}`}</span></li>`).join('')}</ul></div>`:`<div class="card" style="text-align:center">記録はありません</div>`}</div>`;
 },
 week(){
   const opts=[['usual','いつも通り'],['home','家にいる'],['away','一日いない']];
   return `<div class="scr">${top('いつもと違う日')}
-  <p style="margin:0 0 12px">出張や休みの日を教えてください。予測に使います。</p>
+  <p style="margin:0 0 12px">出張や休みの日を教えてください。</p>
   <div class="stack">${WEEK.map(([d])=>{const v=A.week[d]||'usual';return `<div class="day" role="radiogroup" aria-label="${d}"><b>${d}</b><div class="seg">${opts.map(([k,l])=>`<button role="radio" aria-checked="${v===k}" data-a="wk" data-d="${d}" data-v="${k}">${l}</button>`).join('')}</div></div>`}).join('')}</div></div>`;
 }};
 const meta={
@@ -278,34 +277,34 @@ splash:['起動画面',['初めて起動したときは、このあと記録の�
 consent:['記録の説明と同意',['初めて起動したとき、起動画面のあとに出す。「あとで決める」ではホームに「まだ確かめられません」と出す。設定で記録をオンにするときにも出す。','「何を記録するか」と「何をしないか」を先に書く。','記録をスマホの中だけに残すのは、試作の仮の設計。']],
 later:['数日後（つなぎの画面）',['同意のあと、記録がたまるまでの時間を飛ばす。約2秒で、または押すと次へ進む。']],
 lock:['ロック画面の通知（前の日の20時）',['この案の価値「合わない日だけ前日に知らせる」場面。時刻は設定の「前の日の20時」と合わせた。','通知を押すとアプリが起動し、起動画面のあとホームへ進む。']],
-home:['ホーム（案B）',['警告1つ＋ボタン2つの形。主な操作は高さ64で、画面の中央〜やや下に置いた。','状態は「色＋三角の印＋文字」で示す（WCAG 1.4.1）。','答えると下に「元にもどす」が出る。']],
+home:['ホーム（案B）',['警告1つ＋ボタン2つの形。主な操作は高さ64で、画面の中央〜やや下に置いた。','状態は「色＋三角の印＋文字」で示す（WCAG 1.4.1）。','答えると下に「元に戻す」が出る。']],
 why:['1日の図（案C）',['家にいる＝塗り、外出＝斜線と、模様と文字でも区別。','図の文字は、文字の大きさの設定に合わせて変わる。「特大」では図の下に時刻の一覧も出す。','図の下に、見込みの根拠（記録の回数）を書く。']],
 slot:['受け取り方を変える',['「時間を変える」と「家にいなくても受け取る」の2つのまとまりに分けた。','見込みは「●高い／◐ふつう／○低い」の印と文字で示し、根拠を記録の回数で書く。','使えない選択肢は灰色にして、理由を文で出す（例：代金引換の荷物では置き配は使えない）。']],
-carrier:['配送会社で変更',['確認は1回だけ。「変更できた」「うまくいかなかった」「あとでやる」から選ぶ。','「帰宅あわせが代わりに変更することはない」と書く。','配送会社の画面を開くボタンを、番号のコピーと並べた。']],
-site:['配送会社の画面（見本）',['試作用の見本。本物の配送会社のページではないことを画面に書いた。']],
+carrier:['配送業者で変更',['確認は1回だけ。「変更できた」「うまくいかなかった」「あとでやる」から選ぶ。','「帰宅あわせが代わりに変更することはない」と書く。','配送業者の画面を開くボタンを、番号のコピーと並べた。']],
+site:['配送業者の画面（見本）',['試作用の見本。本物の配送業者のページではないことを画面に書いた。']],
 list:['荷物の一覧',['合わない荷物は太い枠＋印＋文字。代金引換などの条件も文字で出す。']],
 addpick:['荷物の登録（方法を選ぶ）',['メールから取り込むのを主にした。手で入れるのは文字のリンクにした。']],
 mail:['メールから取り込む（見本）',['共有されたメールから、伝票番号と配達予定を読み取ったていの見本。']],
 cam:['伝票の写真を撮る（見本）',['カメラの見本。撮ると番号を読み取ったことにして次へ進む。']],
 add:['荷物の登録（手で入れる）',['エラーは「次へ」を押してから出す。何が・いくつ足りないか・どうすればよいかを書く。','試してみる番号：401234567890（登録ずみ）、123412341234（新しい番号）']],
-add2:['荷物の登録（確認）',['登録の前に、番号と配送会社を見て確かめられる。']],
+add2:['荷物の登録（確認）',['登録の前に、番号と配送業者を見て確かめられる。']],
 set:['設定',['文字の大きさを3段階で変えられる。','「記録のしかた」に、スマホの位置（使用中）と、ドアセンサー・スマートロック（連携予定）を出した。','記録を見る・すべて消すを置いた。']],
 log:['家の出入りの記録',['何を記録しているかを、そのまま見せる。']],
 week:['いつもと違う日',['1週間分の日ごとに「いつも通り／家にいる／一日いない」から選ぶだけ。','選ぶと、その日の荷物の「合う・合わない」が変わる。']]};
 const ph=document.getElementById('ph');
 let toastT;
 const sheets={
-menu:()=>`<div class="row" style="justify-content:space-between"><b style="font-size:1.2em">メニュー</b><button class="btn txt" data-a="close">閉じる</button></div><div class="stack" style="margin-top:8px"><button class="btn line" data-a="tab" data-v="set">${I.gear}設定</button><button class="btn line" data-a="tab" data-v="week">${I.cal}いつもと違う日を教える</button><a class="btn line" href="driver.html" style="text-decoration:none">${I.box}配送業者用を開く</a><button class="btn line" data-a="reset">試作を最初の状態に戻す</button></div><p class="s" style="margin-top:10px">「よくある質問」は、この試作にはまだ入れていません。</p>`,
-keep:()=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:1.15em;white-space:nowrap">このままでよいのは…</b><button class="btn txt" data-a="keepas" data-v="このまま受け取る" style="white-space:nowrap">閉じる</button></div><p class="s" style="margin:2px 0 8px">選ばなくても大丈夫です。</p><div class="stack"><button class="btn line" data-a="keepas" data-v="この日は家にいる" style="flex-direction:column;gap:0"><span class="row" style="gap:6px;white-space:nowrap">${I.home}この日は家にいる</span><span class="s" style="font-weight:400;font-size:.82em">（予測にも使います）</span></button><button class="btn line" data-a="keepas" data-v="家族が受け取る">家族が受け取る</button><button class="btn line" data-a="keepas" data-v="不在になってもよい">不在になってもよい</button></div>`,
-fail:()=>{const p=P(A.cur);return `<div class="row" style="justify-content:space-between"><b style="font-size:1.15em">うまくいかなかったとき</b><button class="btn txt" data-a="close">閉じる</button></div><div class="card" style="margin-top:8px"><b>電話で変える</b><div class="row" style="margin-top:6px">${I.phone}<span><span class="s">${p.carrier}</span><br><span class="tel">0120-000-000</span><span class="s">（仮）</span></span></div></div><div class="stack" style="margin-top:10px"><button class="btn fill" data-a="remind">あとでもう一度知らせる</button></div>`},
-wipe:()=>`<b style="font-size:1.15em">記録をすべて消しますか？</b><p class="s" style="margin:6px 0 10px">消すと、帰宅の見込みはしばらく出せません。</p><div class="row"><button class="btn line" data-a="close">やめる</button><button class="btn fill" data-a="wipeok" style="background:var(--err)">すべて消す</button></div>`};
+menu:()=>`<div class="row" style="justify-content:space-between"><b style="font-size:1.2em">メニュー</b><button class="btn txt" data-a="close">閉じる</button></div><div class="stack" style="margin-top:8px"><button class="btn line" data-a="tab" data-v="set">${I.gear}設定</button><button class="btn line" data-a="tab" data-v="week">${I.cal}いつもと違う日を教える</button><a class="btn line" href="driver.html" style="text-decoration:none">${I.box}配送業者用を開く</a><button class="btn line" data-a="reset">試作を最初の状態に戻す</button></div>`,
+keep:()=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:1.15em;white-space:nowrap">このままでよいのは…</b><button class="btn txt" data-a="keepas" data-v="このまま受け取る" style="white-space:nowrap">閉じる</button></div><p class="s" style="margin:2px 0 8px">選ばなくても大丈夫です。</p><div class="stack"><button class="btn line" data-a="keepas" data-v="この日は家にいる" style="flex-direction:column;gap:0"><span class="row" style="gap:6px;white-space:nowrap">${I.home}この日は家にいる</span></button><button class="btn line" data-a="keepas" data-v="家族が受け取る">家族が受け取る</button><button class="btn line" data-a="keepas" data-v="不在になってもよい">不在になってもよい</button></div>`,
+fail:()=>{const p=P(A.cur);return `<div class="row" style="justify-content:space-between"><b style="font-size:1.15em">うまくいかなかったとき</b><button class="btn txt" data-a="close">閉じる</button></div><div class="card" style="margin-top:8px"><b>電話で変える</b><div class="row" style="margin-top:6px">${I.phone}<span><span class="s">${p.carrier}</span><br><span class="tel">0120-000-000</span></span></div></div><div class="stack" style="margin-top:10px"><button class="btn fill" data-a="remind">あとでもう一度知らせる</button></div>`},
+wipe:()=>`<b style="font-size:1.15em">記録をすべて消しますか？</b><p class="s" style="margin:6px 0 10px">消すと、しばらく見込みを出せません。</p><div class="row"><button class="btn line" data-a="close">やめる</button><button class="btn fill" data-a="wipeok" style="background:var(--err)">すべて消す</button></div>`};
 function render(){
   const k=A.stack[A.stack.length-1];
   ph.style.setProperty('--fs',A.fs+'px');
   ph.classList.toggle('dark',k==='lock'||k==='cam'||k==='later');
   clearTimeout(window.__lt);if(k==='later')window.__lt=setTimeout(()=>{if(A.stack[A.stack.length-1]==='later'){A.hasData=true;A.stack=['lock'];A.enter=!still();render()}},2000);
   ph.innerHTML='<div class="sb">20:00</div>'+S[k]()+
-   (A.toast?`<div class="toast" role="status"><span style="flex:1">${A.toast[0]}</span>${A.toast[1]?'<button data-a="undo">元にもどす</button>':''}</div>`:'')+
+   (A.toast?`<div class="toast" role="status"><span style="flex:1">${A.toast[0]}</span>${A.toast[1]?'<button data-a="undo">元に戻す</button>':''}</div>`:'')+
    (A.sheet?`<div class="sheetbg" data-a="close"></div><div class="sheet" role="dialog" aria-label="${A.sheet==='menu'?'メニュー':'選択'}">${sheets[A.sheet]()}</div>`:'');
   const why=document.getElementById('why');
   if(why){const m=meta[k]||[k,[]];why.innerHTML=`<p><b>${m[0]}</b></p><ul>${m[1].map(x=>`<li>${x}</li>`).join('')}</ul>`;}
@@ -326,10 +325,10 @@ function leaveSplash(){
 function toast(msg,undo){A.toast=[msg,undo];clearTimeout(toastT);toastT=setTimeout(()=>{A.toast=null;render()},6000)}
 function validate(t){
   if(!t.length)return['伝票番号が入っていません','伝票に書かれた番号（12けた）を入れてください。'];
-  if(t.length<12)return[`伝票番号が${12-t.length}けた足りません`,`いま${t.length}けた入っています。伝票に書かれた番号（12けた）をもう一度確かめて、続きを入れてください。`];
-  if(t.length>12)return[`伝票番号が${t.length-12}けた多いです`,'12けたになるように、多い数字を消してください。'];
+  if(t.length<12)return[`伝票番号が${12-t.length}けた足りません`,`あと${12-t.length}けた入れてください。`];
+  if(t.length>12)return[`伝票番号が${t.length-12}けた多いです`,'多い数字を消してください。'];
   const d=A.parcels.find(p=>p.trk===t);
-  if(d)return['この荷物はもう登録されています',`${d.carrier}の ${d.date} の荷物として登録ずみです。荷物の一覧で確かめられます。`,1];
+  if(d)return['この荷物はもう登録されています',`${d.carrier}の ${d.date} の荷物として登録ずみです。`,1];
   return null;
 }
 function onInput(e){
@@ -362,27 +361,27 @@ ph.addEventListener('click',e=>{
   else if(a==='startrec'){go('consent')}
   else if(a==='keepas'){const prev={st:p.st,chosen:p.chosen};const wprev=A.week[p.date];p.st='ok';p.chosen=v;A.sheet=null;
     if(v==='この日は家にいる')A.week[p.date]='home';
-    A.stack=['home'];toast(v==='この日は家にいる'?'この日は家にいる、と記録しました。予測にも使います':`「このままでよい」にしました${v==='このまま受け取る'?'':'（'+v+'）'}`,()=>{Object.assign(p,prev);if(wprev)A.week[p.date]=wprev;else delete A.week[p.date]})}
+    A.stack=['home'];toast(v==='この日は家にいる'?'「この日は家にいる」と記録しました':`「このままでよい」にしました${v==='このまま受け取る'?'':'（'+v+'）'}`,()=>{Object.assign(p,prev);if(wprev)A.week[p.date]=wprev;else delete A.week[p.date]})}
   else if(a==='slot'){if(b.getAttribute('aria-disabled')==='true'){toast(slotsFor(p)[+v].sub);render();return}A.slot=+v;A.siteDone=false}
   else if(a==='copy'){try{navigator.clipboard&&navigator.clipboard.writeText(p.trk).catch(()=>{})}catch(_){};toast('伝票番号をコピーしました')}
-  else if(a==='siteok'){A.siteDone=true;A.stack.pop();toast('見本の画面で変更しました。「変更できた」を押して記録してください')}
+  else if(a==='siteok'){A.siteDone=true;A.stack.pop();toast('変更しました。「変更できた」を押してください')}
   else if(a==='done'){const s=slotsFor(p)[A.slot];const old={s:p.s,e:p.e,date:p.date,day:p.day,wd:p.wd,st:p.st,chosen:p.chosen};p.st='ok';
     if(s.k==='time'){p.chosen='時間変更（'+s.short+'）';p.lv=s.lv;if(s.next){p.date=s.next[0];p.day=s.next[0];p.wd=s.next[1]}p.s=s.s;p.e=s.e;A.stack=['home'];toast('記録しました。配達は '+tlabel(p)+' です',()=>Object.assign(p,old))}
     else{p.chosen=s.short;A.stack=['home'];toast(`記録しました。${s.short}で受け取ります`,()=>Object.assign(p,old))}}
   else if(a==='fail'){A.sheet='fail'}
-  else if(a==='remind'){A.sheet=null;A.stack=['home'];toast('あしたの朝 7時に、もう一度知らせます（仮）')}
-  else if(a==='later'){A.stack=['home'];toast('あとでやる：合わない配達のまま残しました')}
+  else if(a==='remind'){A.sheet=null;A.stack=['home'];toast('あしたの朝 7時に、また知らせます')}
+  else if(a==='later'){A.stack=['home'];toast('合わないまま残しました')}
   else if(a==='manual'){A.regFrom='';A.input='';A.err=null;A.tried=false;go('add')}
   else if(a==='other'){A.stack=A.stack.slice(0,A.stack.lastIndexOf('addpick')+1)}
   else if(a==='take'){A.regFrom=b.dataset.from||'';A.input=v;A.err=validate(v);if(A.err){go('add');A.tried=true}else go('add2')}
   else if(a==='next'){A.tried=true;A.err=validate(A.input);if(!A.err)go('add2');else{render();document.getElementById('trk').focus();return}}
-  else if(a==='reg'){const id='p'+Date.now();const fromMail=A.regFrom==='mail';A.parcels.push({id,carrier:A.regCarrier||'かもめ運輸',trk:A.input,day:'12月3日(木)',date:'12月3日(木)',wd:'木',s:8,e:12,st:fromMail?'ok':'wait',chosen:null});A.stack=['list'];A.regFrom='';toast(fromMail?'登録しました。家にいる時間に届きます':'登録しました。合うかどうかを確かめています');setTimeout(()=>{const q=P(id);if(q){q.st='ok';render()}},2000)}
+  else if(a==='reg'){const id='p'+Date.now();const fromMail=A.regFrom==='mail';A.parcels.push({id,carrier:A.regCarrier||'かもめ運輸',trk:A.input,day:'12月3日(木)',date:'12月3日(木)',wd:'木',s:8,e:12,st:fromMail?'ok':'wait',chosen:null});A.stack=['list'];A.regFrom='';toast(fromMail?'登録しました。家にいる時間に届きます':'登録しました。判定中です');setTimeout(()=>{const q=P(id);if(q){q.st='ok';render()}},2000)}
   else if(a==='fs'){A.fs=+v}
   else if(a==='rec'){if(!A.rec){go('consent');render();return}const was=A.rec;A.rec=!A.rec;toast(A.rec?'記録を始めました':'記録を止めました',()=>{A.rec=was})}
   else if(a==='wipe'){A.sheet='wipe'}
   else if(a==='wipeok'){const old=A.log;A.log=[];A.sheet=null;toast('記録をすべて消しました',()=>{A.log=old})}
   else if(a==='wk'){const d=b.dataset.d;const prev=A.week[d]||'usual';if(v==='usual')delete A.week[d];else A.week[d]=v;applyWeek(d,v);
-    const hit=A.parcels.some(q=>q.date===d);toast(`${d}を「${b.textContent}」にしました${hit?'。この日の荷物の見込みも変わりました':''}`,()=>{if(prev==='usual')delete A.week[d];else A.week[d]=prev;applyWeek(d,prev)})}
+    const hit=A.parcels.some(q=>q.date===d);toast(`${d}を「${b.textContent}」にしました${hit?'。荷物の見込みも変わりました':''}`,()=>{if(prev==='usual')delete A.week[d];else A.week[d]=prev;applyWeek(d,prev)})}
   else if(a==='menu'){A.sheet='menu'}
   else if(a==='close'){A.sheet=null}
   else if(a==='reset'){A=fresh()}
@@ -390,7 +389,7 @@ ph.addEventListener('click',e=>{
   render();
 });
 // 発表用の移動（board.html だけにある）
-const J=[['splash','起動画面'],['consent','記録の同意'],['later','数日後'],['lock','ロック画面の通知'],['home','ホーム'],['why','1日の図'],['slot','受け取り方'],['carrier','配送会社で変更'],['list','荷物'],['addpick','登録の方法'],['add','登録（エラー）'],['set','設定'],['week','いつもと違う日']];
+const J=[['splash','起動画面'],['consent','記録の同意'],['later','数日後'],['lock','ロック画面の通知'],['home','ホーム'],['why','1日の図'],['slot','受け取り方'],['carrier','配送業者で変更'],['list','荷物'],['addpick','登録の方法'],['add','登録（エラー）'],['set','設定'],['week','いつもと違う日']];
 const jump=document.getElementById('jump');
 const side=document.querySelector('.side');
 if(jump){
@@ -419,7 +418,7 @@ if(ctr){
 const lin=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
 const L=h=>{const[r,g,b]=lin(h);return .2126*r+.7152*g+.0722*b};
 const R=(a,b)=>{const x=L(a),y=L(b);return Math.floor((Math.max(x,y)+.05)/(Math.min(x,y)+.05)*100)/100};
-const C=[['本文 / 地','#1c1a17','#fffaf3',4.5],['補足 / 白','#4f4a43','#ffffff',4.5],['補足 / 地','#4f4a43','#fffaf3',4.5],['白文字 / 主色ボタン','#ffffff','#1d4e89',4.5],['主色 / 選んだタブの地','#1d4e89','#e8eef6',4.5],['「合わない」/ 注意の地','#9a3a00','#ffe9d6',4.5],['「合わない」/ 白','#9a3a00','#ffffff',4.5],['「合う」/ 白','#1b6e35','#ffffff',4.5],['「合う」/ 合うの地','#1b6e35','#e6f4ea',4.5],['見込み「ふつう」/ 白','#5c4f00','#ffffff',4.5],['灰色の選択肢の文字 / 灰色の地','#5b564f','#efedea',4.5],['エラー見出し / エラーの地','#b3261e','#fdecea',4.5],['白文字 / 家にいる帯','#ffffff','#1b6e35',4.5],['白文字 / ロック画面の青','#ffffff','#1d4e89',4.5],['白文字 / 配送会社（見本）の色','#ffffff','#0f5c5c',4.5],['お知らせの文字 / 黒地','#ffffff','#22252a',4.5],['「元にもどす」/ 黒地','#a9cbff','#22252a',4.5],['入力欄の枠 / 白（部品）','#6b655c','#ffffff',3],['スイッチ（オフ）/ 白（部品）','#8a8378','#ffffff',3],['外出の斜線 / 白（図）','#6b655c','#ffffff',3]];
+const C=[['本文 / 地','#1c1a17','#fffaf3',4.5],['補足 / 白','#4f4a43','#ffffff',4.5],['補足 / 地','#4f4a43','#fffaf3',4.5],['白文字 / 主色ボタン','#ffffff','#1d4e89',4.5],['主色 / 選んだタブの地','#1d4e89','#e8eef6',4.5],['「合わない」/ 注意の地','#9a3a00','#ffe9d6',4.5],['「合わない」/ 白','#9a3a00','#ffffff',4.5],['「合う」/ 白','#1b6e35','#ffffff',4.5],['「合う」/ 合うの地','#1b6e35','#e6f4ea',4.5],['見込み「ふつう」/ 白','#5c4f00','#ffffff',4.5],['灰色の選択肢の文字 / 灰色の地','#5b564f','#efedea',4.5],['エラー見出し / エラーの地','#b3261e','#fdecea',4.5],['白文字 / 家にいる帯','#ffffff','#1b6e35',4.5],['白文字 / ロック画面の青','#ffffff','#1d4e89',4.5],['白文字 / 配送業者（見本）の色','#ffffff','#0f5c5c',4.5],['お知らせの文字 / 黒地','#ffffff','#22252a',4.5],['「元に戻す」/ 黒地','#a9cbff','#22252a',4.5],['入力欄の枠 / 白（部品）','#6b655c','#ffffff',3],['スイッチ（オフ）/ 白（部品）','#8a8378','#ffffff',3],['外出の斜線 / 白（図）','#6b655c','#ffffff',3]];
 ctr.innerHTML='<tr><th>組み合わせ</th><th>比</th><th>基準</th><th></th></tr>'+C.map(([l,a,b,t])=>{const r=R(a,b);return `<tr><td>${l}</td><td class="n">${r.toFixed(2)}:1</td><td class="n">${t}:1</td><td>${r>=t?'<span class="ok">満たす</span>':'<span class="ng">満たさない</span>'}</td></tr>`}).join('');
 }
 render();

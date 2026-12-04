@@ -52,7 +52,7 @@ function status(s,t){
   if(!s.user||!s.home)return 'none';
   return s.home.some(([a,b])=>t>=a&&t<b)?'in':'out';
 }
-const STAMP={in:['g',I.ok,'在宅の見込み','在宅'],out:['w',I.warn,'留守の見込み','留守'],none:['s',I.wait,'予想なし','予想なし'],oki:['p',I.box,'置き配（受取人が指定）','置き配']};
+const STAMP={in:['g',I.ok,'在宅の見込み','在宅'],out:['w',I.warn,'不在の見込み','不在'],none:['s',I.wait,'予想なし','予想なし'],oki:['p',I.box,'置き配（受取人が指定）','置き配']};
 const stamp=(k,short)=>`<span class="chip ${STAMP[k][0]}">${STAMP[k][1]}${STAMP[k][short?3:2]}</span>`;
 const winTxt=s=>s.win?`指定 ${s.win[0]}〜${s.win[1]}時`:'指定なし';
 const lateWin=(s,t)=>s.win&&(t<s.win[0]||t>s.win[1]);
@@ -74,7 +74,7 @@ function dayBar(s){
 // 読み上げ（ブラウザの読み上げ機能。使えない端末では何もしない）
 function say(txt){try{if(!('speechSynthesis' in window))return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='ja-JP';u.rate=.95;speechSynthesis.speak(u);return true}catch(_){return false}}
 function speakText(s){const t=eta(s);const k=status(s,t);
-  return `次は、${s.addr}、${s.name.replace(' 様','さま')}。${k==='out'?'留守の見込みです。':k==='oki'?'置き配です。':k==='none'?'在宅の予想はありません。':'在宅の見込みです。'}${s.road?s.road+'。':''}${s.park}。${s.walk?s.walk+'。':''}`}
+  return `次は、${s.addr}、${s.name.replace(' 様','さま')}。${k==='out'?'不在の見込みです。':k==='oki'?'置き配です。':k==='none'?'在宅の予想はありません。':'在宅の見込みです。'}${s.road?s.road+'。':''}${s.park}。${s.walk?s.walk+'。':''}`}
 const notes=s=>`<div class="notes">${s.road?`<div class="nt ${s.alley?'nt-w':''}">${s.alley?I.warn:I.road}<span>${s.road}</span></div>`:''}<div class="nt">${I.park}<span><b>停める場所：</b>${s.park}</span></div>${s.walk?`<div class="nt">${I.walk}<span>${s.walk}</span></div>`:''}</div>`;
 const S={
 rule(){
@@ -83,22 +83,22 @@ rule(){
   <h2 style="font-size:1.4em;line-height:1.35;margin:4px 0 0">帰宅あわせ<br>配送業者用</h2>
   <p class="s" style="margin:6px 0 0">かもめ運輸 平成営業所（見本）</p>
   <ul>
-   <li>${I.ok}<span>見られるのは、<b>きょうの配達先の「在宅の見込み」だけ</b>です</span></li>
-   <li>${I.eyeoff}<span>受取人の<b>行き先・理由・ふだんの記録は見られません</b></span></li>
-   <li>${I.lock}<span>画面の<b>保存・コピー・共有はできません</b>。配達が終わると見られなくなります</span></li>
+   <li>${I.ok}<span>見られるのは<b>きょうの在宅の見込みだけ</b></span></li>
+   <li>${I.eyeoff}<span>受取人の<b>行き先や記録は見られません</b></span></li>
+   <li>${I.lock}<span><b>保存・共有はできません</b>。配達後は見られません</span></li>
   </ul>
-  <div style="font-weight:700;margin:4px 0 8px">表示を選んでください（あとで変えられます）</div>
-  <div class="stack" role="radiogroup" aria-label="表示">${pick('vet','ベテラン向け','一覧で手早く。順番は自分で決める',I.list)}${pick('new','新人向け','1件ずつ案内。道の注意と停める場所も出す',I.speak)}</div></div>
-  <div class="bar"><button class="btn fill big" data-a="start" ${A.who?'':'aria-disabled="true" style="opacity:.45"'}>${A.who?'わかりました。きょうの配達へ':'表示を選んでください'}</button></div>`;
+  <div style="font-weight:700;margin:4px 0 8px">表示を選んでください</div>
+  <div class="stack" role="radiogroup" aria-label="表示">${pick('vet','ベテラン向け','一覧で手早く操作',I.list)}${pick('new','新人向け','1件ずつ案内・道の注意つき',I.speak)}</div></div>
+  <div class="bar"><button class="btn fill big" data-a="start" ${A.who?'':'aria-disabled="true" style="opacity:.45"'}>${A.who?'配達を始める':'表示を選んでください'}</button></div>`;
 },
 // ===== ベテラン向け：一覧。右に「渡せた」。下に次の1件の大きなボタン =====
 home(){
   const L=left();if(!L.length)return S.end();
   const st=stats(L),sg=stats(sugOrder());
   const head=`<div class="top"><span class="ttl">午後の便</span>${menuBtn}</div>
-  <div class="vsum"><span>のこり <b>${L.length}件</b></span><span>留守見込み <b class="${st.out?'w':'g'}">${st.out}件</b></span><span>終わり <b>${hm(st.end)}</b></span></div>`;
-  const sugBar=!A.sug&&!A.sort&&sg.out<st.out?`<div class="sugb">${I.swap}<span style="flex:1">提案：留守の見込み ${st.out}→${sg.out}件</span><button class="btn line" data-a="go" data-v="sug" style="width:auto;min-height:48px">見る</button></div>`:'';
-  const moved=`<div class="mv sm">${I.moon}<span>夜の便へ：${MOVED.name}（受取人が ${MOVED.to} に変更）</span></div>`;
+  <div class="vsum"><span>のこり <b>${L.length}件</b></span><span>不在見込み <b class="${st.out?'w':'g'}">${st.out}件</b></span><span>終わり <b>${hm(st.end)}</b></span></div>`;
+  const sugBar=!A.sug&&!A.sort&&sg.out<st.out?`<div class="sugb">${I.swap}<span style="flex:1">提案：不在の見込み ${st.out}→${sg.out}件</span><button class="btn line" data-a="go" data-v="sug" style="width:auto;min-height:48px">見る</button></div>`:'';
+  const moved=`<div class="mv sm">${I.moon}<span>夜の便へ：${MOVED.name}（${MOVED.to}に変更）</span></div>`;
   let t=A.clock;
   const rows=L.map((s,i)=>{const k=status(s,t);const lt=lateWin(s,t);
     const right=A.sort?`<span class="mvbtn"><button class="btn line" data-a="up" data-v="${s.id}" aria-label="${s.name}を上へ" ${i?'':'disabled style="opacity:.35"'}>${I.up}</button><button class="btn line" data-a="dn" data-v="${s.id}" aria-label="${s.name}を下へ" ${i<L.length-1?'':'disabled style="opacity:.35"'}>${I.down}</button></span>`
@@ -106,60 +106,58 @@ home(){
     const r=`<div class="vrow ${k==='out'?'is-out':''}"><button class="vinfo" data-a="open" data-v="${s.id}"><span class="no">${i+1}</span><span style="flex:1;min-width:0"><span class="row" style="gap:6px;flex-wrap:wrap"><b>${hm(t)} ${s.name}</b>${stamp(k,true)}</span><span class="s" style="display:block">${s.addr}・${winTxt(s)}${lt?' <b class="w">指定外</b>':''}</span></span></button>${right}</div>`;t+=STEP;return r}).join('');
   const f=L[0];
   const bar=A.sort?`<div class="bar"><button class="btn fill big" data-a="sortend">並べ替えを終える</button></div>`
-   :`<div class="bar"><div class="s" style="margin-bottom:6px">いま：<b style="color:var(--ink)">1. ${f.name}</b> ${stamp(status(f,A.clock),true)}</div><div class="row"><button class="btn fill" data-a="vdone" data-v="ok" style="min-height:64px;flex:2">${I.okw}渡せた</button><button class="btn line" data-a="vdone" data-v="ng" style="min-height:64px;flex:1">不在</button></div></div>`;
+   :`<div class="bar"><div class="s" style="margin-bottom:6px">いま：<b style="color:var(--ink)">1. ${f.name}</b> ${stamp(status(f,A.clock),true)}</div><div class="row"><button class="btn fill" data-a="vdone" data-v="ok" style="min-height:64px;flex:2">${I.okw}渡せた</button><button class="btn line" data-a="vdone" data-v="ng" style="min-height:64px;flex:1">不在だった</button></div></div>`;
   return `<div class="scr">${band()}${head}${sugBar}${moved}
-  <div class="row" style="justify-content:space-between;margin:8px 0 4px"><span class="s">回る順番</span><button class="btn txt" data-a="${A.sort?'sortend':'sort'}" style="min-height:48px;width:auto">${I.swap}${A.sort?'並べ替えを終える':'自分で並べ替え'}</button></div>
-  <div class="stack vlist">${rows}</div>
-  <p class="s" style="margin-top:10px">道の混み具合は、あなたの判断を優先してください。提案は留守の見込みだけを見ています。</p></div>${bar}`;
+  <div class="row" style="justify-content:space-between;margin:8px 0 4px"><span class="s">回る順番</span><button class="btn txt" data-a="${A.sort?'sortend':'sort'}" style="min-height:48px;width:auto">${I.swap}${A.sort?'並べ替えを終える':'並べ替え'}</button></div>
+  <div class="stack vlist">${rows}</div></div>${bar}`;
 },
 // ===== 新人向け：1件ずつ =====
 next(){
   const L=left();if(!L.length)return S.end();
   const s=L[0],t=A.clock,k=status(s,t),total=A.stops.length,n=total-L.length+1;
-  const head=`<div class="top"><span class="ttl">${n}件め／全${total}件</span>${menuBtn}</div>${n===1?'<p class="s" style="margin:0 0 6px">留守の見込みが少ない順番に並べてあります。</p>':''}`;
+  const head=`<div class="top"><span class="ttl">${n}件め／全${total}件</span>${menuBtn}</div>${n===1?'<p class="s" style="margin:0 0 6px">不在が少ない順に並べています。</p>':''}`;
   const prog=`<div class="prog" aria-hidden="true">${A.stops.map((x,i)=>`<i class="${i<n-1?'d':i===n-1?'c':''}"></i>`).join('')}</div>`;
-  const st=k==='out'?`<div class="box" style="background:var(--warnbg);margin-top:10px"><b class="w">留守の見込み</b>です。渡せなければ「不在だった」を押してください。</div>`:'';
+  const st=k==='out'?`<div class="box" style="background:var(--warnbg);margin-top:10px"><b class="w">不在の見込み</b>です。</div>`:'';
   if(!A.arrived)return `<div class="scr">${band()}${head}${prog}
-  <div class="ncard"><div class="s">次の配達先（${hm(t)}ごろ着く見込み）</div><div class="nname">${s.name}</div><div style="font-size:1.12em">${s.addr}</div>
+  <div class="ncard"><div class="s">次の配達先・${hm(t)}ごろ着</div><div class="nname">${s.name}</div><div style="font-size:1.12em">${s.addr}</div>
   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${stamp(k)}<span class="chip s">${winTxt(s)}</span></div>${st}</div>
   <div style="font-weight:700;margin:14px 0 6px">着く前に</div>${notes(s)}
   <button class="btn line" data-a="speak" style="margin-top:12px">${I.speak}読み上げる</button>
-  <p class="s" style="margin-top:10px">運転中は画面を操作しないでください。車を停めてから下のボタンを押します。</p></div>
-  <div class="bar stack"><button class="btn fill big" data-a="arrive">車を停めた</button><button class="btn txt" data-a="go" data-v="nlist" style="margin:0 auto">${I.list}ほかの配達先を見る</button></div>`;
+  <p class="s" style="margin-top:10px">運転中は操作しないでください。</p></div>
+  <div class="bar stack"><button class="btn fill big" data-a="arrive">車を停めた</button><button class="btn txt" data-a="go" data-v="nlist" style="margin:0 auto">${I.list}このあとの配達先</button></div>`;
   return `<div class="scr">${band()}${head}${prog}
   <div class="ncard"><div class="nname">${s.name}</div><div style="font-size:1.12em">${s.addr}</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${stamp(k)}</div>
   ${s.walk?`<div class="nt" style="margin-top:10px">${I.walk}<span>${s.walk}</span></div>`:''}
-  ${k==='oki'?'<div class="box" style="background:var(--pribg);margin-top:10px">受取人が「置き配」を選んでいます。玄関の前に置いてください。</div>':''}</div>
+  ${k==='oki'?'<div class="box" style="background:var(--pribg);margin-top:10px">置き配です。玄関の前に置いてください。</div>':''}</div>
   <p style="margin:16px 0 0;text-align:center;font-weight:700">${k==='oki'?'置けましたか？':'渡せましたか？'}</p></div>
-  <div class="bar stack"><button class="btn fill big" data-a="ndone" data-v="ok">${I.okw}${k==='oki'?'置いた':'渡せた'}</button><button class="btn line big" data-a="ndone" data-v="ng">不在だった</button><button class="btn txt" data-a="unarrive" style="margin:0 auto">もどる</button></div>`;
+  <div class="bar stack"><button class="btn fill big" data-a="ndone" data-v="ok">${I.okw}${k==='oki'?'置いた':'渡せた'}</button><button class="btn line big" data-a="ndone" data-v="ng">不在だった</button><button class="btn txt" data-a="unarrive" style="margin:0 auto">戻る</button></div>`;
 },
 nlist(){const L=left();let t=A.clock;
-  return `<div class="scr">${top('このあとの配達先')}<p class="s" style="margin:0 0 8px">順番は、留守の見込みが少なくなるように並べてあります。</p>
+  return `<div class="scr">${top('このあとの配達先')}
   <ol class="olist">${L.map((s,i)=>{const r=`<li><span class="no">${i+1}</span><span style="flex:1">${hm(t)}ごろ ${s.name}<br><span class="s">${s.addr}${s.alley?'　<b class="w" style="white-space:nowrap">細い道</b>':''}</span></span>${stamp(status(s,t),true)}</li>`;t+=STEP;return r}).join('')}</ol>
-  <div class="mv sm" style="margin-top:12px">${I.moon}<span>夜の便へ：${MOVED.name}（受取人が ${MOVED.to} に変更）</span></div></div>
-  <div class="bar"><button class="btn fill big" data-a="back">次の1件にもどる</button></div>`;
+  <div class="mv sm" style="margin-top:12px">${I.moon}<span>夜の便へ：${MOVED.name}（${MOVED.to}に変更）</span></div></div>
+  <div class="bar"><button class="btn fill big" data-a="back">次の1件に戻る</button></div>`;
 },
 sug(){
   const cur=left(),now=stats(cur),sorder=sugOrder(),sg=stats(sorder);
-  const col=(t,s,o)=>`<div class="cmp ${o?'on':''}"><div style="font-weight:700">${t}</div><div class="s">留守の見込み</div><div class="num ${s.out?'w':'g'}">${s.out}<small>件</small></div><div class="s">終わる見込み</div><div class="num" style="font-size:1.3em">${hm(s.end)}</div></div>`;
+  const col=(t,s,o)=>`<div class="cmp ${o?'on':''}"><div style="font-weight:700">${t}</div><div class="s">不在の見込み</div><div class="num ${s.out?'w':'g'}">${s.out}<small>件</small></div><div class="s">終わる見込み</div><div class="num" style="font-size:1.3em">${hm(s.end)}</div></div>`;
   let t=A.clock;
-  const lst=sorder.map((s,i)=>{const k=status(s,t);const was=cur.indexOf(s);const r=`<li><span class="no">${i+1}</span><span style="flex:1">${hm(t)}ごろ ${s.name}${was!==i?` <span class="s">（いまは${was+1}番め）</span>`:''}</span>${stamp(k,true)}</li>`;t+=STEP;return r}).join('');
+  const lst=sorder.map((s,i)=>{const k=status(s,t);const was=cur.indexOf(s);const r=`<li><span class="no">${i+1}</span><span style="flex:1">${hm(t)}ごろ ${s.name}${was!==i?` <span class="s">（いま${was+1}番め）</span>`:''}</span>${stamp(k,true)}</li>`;t+=STEP;return r}).join('');
   return `<div class="scr">${top('順番の提案')}
   <div class="row" style="gap:10px;align-items:stretch">${col('いまの順番',now,false)}${col('提案の順番',sg,true)}</div>
-  <p style="margin:12px 0 6px"><b>高橋 様を先に、鈴木 様をあとに</b>回すと、どちらも在宅の見込みの時間に着きます。</p>
+  <p style="margin:12px 0 6px"><b>高橋 様を先、鈴木 様を後</b>にすると、2人とも在宅の時間に着きます。</p>
   <ol class="olist">${lst}</ol>
-  <p class="s" style="margin-top:10px">提案は留守の見込みだけを見ています。道の混み具合・走る道のりは考えていません（1件20分の仮の計算）。</p></div>
+  <p class="s" style="margin-top:10px">道の混み具合と距離は考えていません。</p></div>
   <div class="bar stack"><button class="btn fill big" data-a="takesug">提案の順番にする</button><button class="btn line" data-a="back">いまの順番のまま</button></div>`;
 },
 stop(){
   const s=A.stops.find(x=>x.id===A.cur);const t=eta(s);const k=status(s,t);const i=left().indexOf(s);
-  const note=k==='oki'?'受取人が帰宅あわせで「置き配」を選びました。':k==='none'?'この家は帰宅あわせを使っていないので、在宅の見込みはありません。':k==='out'?`着く見込みの ${hm(t)} は<b>留守の見込み</b>です。`:`着く見込みの ${hm(t)} は在宅の見込みです。`;
+  const note=k==='oki'?'受取人が置き配を選びました。':k==='none'?'帰宅あわせを使っていない家です。':k==='out'?`${hm(t)}ごろは<b>不在の見込み</b>です。`:`${hm(t)}ごろは在宅の見込みです。`;
   return `<div class="scr">${top(`${i+1}番め　${s.name}`)}
   <div class="s">${s.addr}　${winTxt(s)}</div>
   <div style="margin:10px 0">${stamp(k)}</div>
   <div class="box" style="background:${k==='out'?'var(--warnbg)':k==='in'?'var(--okbg)':'#f1ede6'}">${note}</div>
-  ${s.home&&k!=='oki'?`<div style="font-weight:700;margin:16px 0 6px">きょうの在宅の見込み</div>${dayBar(s)}`:''}
-  <p class="s" style="margin-top:12px">出しているのは時間帯だけです。理由やふだんの記録は、ドライバーには送られません。</p></div>
+  ${s.home&&k!=='oki'?`<div style="font-weight:700;margin:16px 0 6px">きょうの在宅の見込み</div>${dayBar(s)}`:''}</div>
   <div class="bar stack"><div class="row"><button class="btn fill" data-a="done" data-v="ok" style="min-height:56px">${I.okw}渡せた</button><button class="btn line" data-a="done" data-v="ng" style="min-height:56px">不在だった</button></div>
   ${i<left().length-1?`<button class="btn line" data-a="last">最後に回す</button>`:''}</div>`;
 },
@@ -167,42 +165,41 @@ set(){const seg=(lab,items)=>`<div style="font-weight:700;margin:16px 0 8px">${l
   const rb=(on,txt,attr)=>`<button class="btn ${on?'fill':'line'}" role="radio" aria-checked="${on}" ${attr} style="flex:1 1 0;white-space:nowrap;padding:0 4px">${on?'✓ ':''}${txt}</button>`;
   return `<div class="scr">${top('設定')}
   ${seg('画面の切り替え',rb(false,'利用者用','data-a="touser"')+rb(true,'配送業者用',''))}
-  <p class="s" style="margin:6px 0 0">試作の見本として、2つの画面を行き来できます。</p>
   ${seg('表示',Object.entries(WHO).map(([k,l])=>rb(A.who===k,l,`data-a="who2" data-v="${k}"`)).join(''))}
-  <p class="s" style="margin:6px 0 0">${A.who==='new'?'新人向け：1件ずつ案内し、道の注意と停める場所を出します。':'ベテラン向け：一覧で手早く。順番は自分で決めます。'}</p>
+  <p class="s" style="margin:6px 0 0">${A.who==='new'?'1件ずつ案内し、道の注意を出します。':'一覧で手早く操作します。'}</p>
   ${seg('文字の大きさ',[['標準',16],['大きい',18],['特大',21]].map(([l,v])=>rb(A.fs===v,l,`data-a="fs" data-v="${v}"`)).join(''))}
   <button class="btn line" data-a="reset" style="margin-top:20px">試作を最初の状態に戻す</button></div>
-  <div class="bar"><button class="btn fill big" data-a="back">配達の画面にもどる</button></div>`;
+  <div class="bar"><button class="btn fill big" data-a="back">配達の画面に戻る</button></div>`;
 },
 end(){
   const ok=A.stops.filter(s=>s.done==='ok').length,ng=A.stops.filter(s=>s.done==='ng').length;
   return `<div class="scr">${band()}<div class="ocard" style="margin-top:16px"><div class="hd g">${I.ok}午後の便が終わりました</div>
   <div class="row" style="justify-content:space-around;margin-top:12px"><div><div class="s">渡せた</div><div class="num g">${ok}<small>件</small></div></div><div><div class="s">不在</div><div class="num ${ng?'w':''}">${ng}<small>件</small></div></div></div></div>
-  <div class="card" style="margin-top:14px"><b>帰宅あわせで、前もって動かせた荷物</b>
-  <ul class="elist"><li>受取人が時間を変えた：1件（${MOVED.name} → 夜の便）</li><li>受取人が置き配にした：1件（佐藤 様）</li><li>順番を変えて留守の見込みを避けた：${A.sug?'あり':'なし'}</li>${A.evented?'<li>受取人の知らせで順番を変えた：1件（渡辺 様）</li>':''}</ul>
-  <p class="s" style="margin:8px 0 0">件数は試作の中だけの数です。本当に再配達が減るかは、まだ確かめていません。</p></div>
-  <div class="box" style="background:#f1ede6;margin-top:14px;display:flex;gap:8px">${I.eyeoff}<span>配達が終わったので、きょうの在宅の見込みは見られなくなりました。</span></div></div>
+  <div class="card" style="margin-top:14px"><b>帰宅あわせで避けた不在</b>
+  <ul class="elist"><li>時間の変更：1件</li><li>置き配への変更：1件</li><li>順番の変更：${A.sug?'あり':'なし'}</li>${A.evented?'<li>受取人の知らせ：1件</li>':''}</ul>
+  <p class="s" style="margin:8px 0 0">件数は試作上の数です。</p></div>
+  <div class="box" style="background:#f1ede6;margin-top:14px;display:flex;gap:8px">${I.eyeoff}<span>きょうの在宅の見込みは、もう見られません。</span></div></div>
   <div class="bar stack"><button class="btn line" data-a="go" data-v="set">${I.gear}設定</button><button class="btn line" data-a="reset">試作を最初の状態に戻す</button></div>`;
 }};
 const sheets={
 // ベテラン：自分で選ぶ
 event(){const s=A.stops.find(x=>x.id==='s7');const i=left().indexOf(s);
   return `<div class="hd" style="justify-content:flex-start;color:var(--pri)">${I.bell}受取人からの知らせ</div>
-  <p style="margin:8px 0 0"><b>${s.name}（${s.addr}）</b>は、きょうは<b>16時まで家にいない</b>そうです。</p>
-  <p class="s" style="margin:4px 0 0">受取人が帰宅あわせの「いつもと違う日」で知らせました。いまの順番だと ${i+1}番めです。</p>
+  <p style="margin:8px 0 0"><b>${s.name}</b>は、きょう<b>16時まで不在</b>です。</p>
+  <p class="s" style="margin:4px 0 0">いまの順番では ${i+1}番めです。</p>
   <div class="stack" style="margin-top:14px"><button class="btn fill big" data-a="evlast">${s.name}を最後に回す</button><button class="btn line" data-a="close">このまま行く</button></div>`},
 // 新人：もう変えてあることを知らせる（選ばせない）
 eventn(){const s=A.stops.find(x=>x.id==='s7');
   return `<div class="hd" style="justify-content:flex-start;color:var(--pri)">${I.bell}順番を変えました</div>
-  <p style="margin:8px 0 0"><b>${s.name}</b>は16時まで家にいない、と受取人から知らせがありました。<b>最後に回しました。</b></p>
-  <p class="s" style="margin:4px 0 0">次の配達先は変わりません。そのまま進んでください。</p>
-  <div class="stack" style="margin-top:14px"><button class="btn fill big" data-a="close">わかった</button><button class="btn txt" data-a="evundo" style="margin:0 auto">元の順番にもどす</button></div>`}
+  <p style="margin:8px 0 0"><b>${s.name}</b>は16時まで不在のため、<b>最後に回しました。</b></p>
+  <p class="s" style="margin:4px 0 0">次の配達先は変わりません。</p>
+  <div class="stack" style="margin-top:14px"><button class="btn fill big" data-a="close">わかった</button><button class="btn txt" data-a="evundo" style="margin:0 auto">元の順番に戻す</button></div>`}
 };
 function render(){
   const k=A.stack[A.stack.length-1];
   ph.style.setProperty('--fs',A.fs+'px');
   ph.innerHTML='<div class="sb">'+hm(A.clock)+'</div>'+S[k]()+
-   (A.toast?`<div class="toast" role="status"><span style="flex:1">${A.toast[0]}</span>${A.toast[1]?'<button data-a="undo">元にもどす</button>':''}</div>`:'')+
+   (A.toast?`<div class="toast" role="status"><span style="flex:1">${A.toast[0]}</span>${A.toast[1]?'<button data-a="undo">元に戻す</button>':''}</div>`:'')+
    (A.sheet?`<div class="sheetbg" data-a="close"></div><div class="sheet" role="dialog" aria-label="${A.sheet==='menu'?'メニュー':'受取人からの知らせ'}">${sheets[A.sheet]()}</div>`:'');
   const bar=ph.querySelector('.bar'),tt=ph.querySelector('.toast');if(bar&&tt)tt.style.bottom=(bar.offsetHeight+8)+'px';else if(tt)tt.style.bottom='12px';
   const sc=ph.querySelector('.scr');if(sc&&A.top){sc.scrollTop=0;A.top=false}
@@ -215,10 +212,10 @@ const homeOf=()=>A.who==='new'?'next':'home';
 const moveLast=id=>{const s=A.stops.find(x=>x.id===id);A.stops=A.stops.filter(x=>x!==s).concat([s]);return s};
 function finish(s,v){
   const s0=snap();s.done=v;A.stops=A.stops.filter(x=>x.done).concat(A.stops.filter(x=>!x.done));A.clock+=STEP;A.arrived=false;A.stack=[homeOf()];A.top=true;
-  toast(v==='ok'?`${s.name}：${s.chg==='置き配'?'置いた':'渡せた'}、と記録しました`:`${s.name}：不在だった、と記録しました`,()=>restore(s0));
+  toast(v==='ok'?`${s.name}：${s.chg==='置き配'?'置いた':'渡せた'}`:`${s.name}：不在だった`,()=>restore(s0));
   const w=A.stops.find(x=>x.id==='s7'&&!x.done);
   if(!A.evented&&w){A.evented=true;w.home=[[16,24]];
-    if(A.who==='new'){moveLast('s7');A.sheet='eventn';A.toast=null;say('順番を変えました。渡辺さまは十六時まで留守なので、最後に回しました。')}
+    if(A.who==='new'){moveLast('s7');A.sheet='eventn';A.toast=null;say('順番を変えました。渡辺さまは十六時まで不在のため、最後に回しました。')}
     else A.sheet='event'}
 }
 ph.addEventListener('click',e=>{
@@ -243,7 +240,7 @@ ph.addEventListener('click',e=>{
   else if(a==='sortend'){A.sort=false}
   else if(a==='up'||a==='dn'){const L=left(),i=L.findIndex(x=>x.id===v),j=a==='up'?i-1:i+1;if(j>=0&&j<L.length){[L[i],L[j]]=[L[j],L[i]];A.stops=A.stops.filter(s=>s.done).concat(L)}}
   else if(a==='evlast'){const s=moveLast('s7');A.sheet=null;toast(`${s.name}を最後に回しました`)}
-  else if(a==='evundo'){const s=A.stops.find(x=>x.id==='s7');const L=left().filter(x=>x!==s);const ord=SUGGEST.filter(id=>id==='s7'||L.some(x=>x.id===id));L.splice(Math.min(ord.indexOf('s7'),L.length),0,s);A.stops=A.stops.filter(x=>x.done).concat(L);A.sheet=null;toast('元の順番にもどしました')}
+  else if(a==='evundo'){const s=A.stops.find(x=>x.id==='s7');const L=left().filter(x=>x!==s);const ord=SUGGEST.filter(id=>id==='s7'||L.some(x=>x.id===id));L.splice(Math.min(ord.indexOf('s7'),L.length),0,s);A.stops=A.stops.filter(x=>x.done).concat(L);A.sheet=null;toast('元の順番に戻しました')}
   else if(a==='menu'){A.sheet='menu'}
   else if(a==='close'){A.sheet=null}
   else if(a==='fs'){A.fs=+v}

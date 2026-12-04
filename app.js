@@ -36,17 +36,15 @@ const fresh=()=>({
    {id:'p1',carrier:'かもめ運輸',trk:'401234567890',day:'あした',date:'12月2日(水)',wd:'水',s:14,e:16,st:'mis',chosen:null,reason:'ふだん 19時すぎに帰宅しています。'},
    {id:'p2',carrier:'ひばり便',trk:'512345678901',day:'12月4日(金)',date:'12月4日(金)',wd:'金',s:19,e:21,st:'ok',chosen:null},
    {id:'p3',carrier:'ひばり便',trk:'623456789012',day:'12月4日(金)',date:'12月4日(金)',wd:'金',s:8,e:12,st:'mis',chosen:null,cod:true,reason:'ふだん 8時10分ごろに家を出ています。'}],
-  stack:[MODE==='A'?'lock':'splash'],cur:'p1',slot:0,fs:16,rec:MODE==='A',consented:MODE==='A',hasData:MODE==='A',input:'',err:null,tried:false,toast:null,sheet:null,siteDone:false,
+  stack:['splash'],cur:'p1',slot:0,fs:16,rec:false,consented:false,hasData:false,input:'',err:null,tried:false,toast:null,sheet:null,siteDone:false,
   week:{},log:LOG0.map(x=>x.slice()),enter:false});
-const MODE=(()=>{try{const m=new URLSearchParams(location.search).get('mode');return ['A','B','C'].includes((m||'').toUpperCase())?m.toUpperCase():'C'}catch(_){return 'C'}})();
-const MODE_LABEL={A:'A：公式通知だけの見本（帰宅予測と「合わない」の判定なし）',B:'B：帰宅あわせ（時間変更だけ）',C:'C：帰宅あわせ（時間変更＋置き配など）'};
 let A=fresh();
 const P=id=>A.parcels.find(x=>x.id===id);
 const fmt=t=>t.replace(/(\d{4})(?=\d)/g,'$1 ');
 const pretty=t=>t.slice(0,4)+'-'+t.slice(4,8)+'-'+t.slice(8);
 const tlabel=p=>p.s<12&&p.e<=12?'午前中':`${p.s}〜${p.e}時`;
 const KEEP=['このまま受け取る','この日は家にいる','家族が受け取る','不在になってもよい'];
-const chip=p=>MODE==='A'?'':(!A.rec&&!A.hasData)?`<span class="chip s">${I.wait}確かめられません</span>`:p.st==='mis'?`<span class="chip w">${I.warn}合わない</span>`:p.st==='wait'?`<span class="chip s">${I.wait}判定中</span>`:KEEP.includes(p.chosen)?`<span class="chip s">${I.ok}このまま</span>`:`<span class="chip g">${I.ok}${p.chosen?'変更ずみ':'合う'}</span>`;
+const chip=p=>(!A.rec&&!A.hasData)?`<span class="chip s">${I.wait}確かめられません</span>`:p.st==='mis'?`<span class="chip w">${I.warn}合わない</span>`:p.st==='wait'?`<span class="chip s">${I.wait}判定中</span>`:KEEP.includes(p.chosen)?`<span class="chip s">${I.ok}このまま</span>`:`<span class="chip g">${I.ok}${p.chosen?'変更ずみ':'合う'}</span>`;
 const LV={hi:['●','高い','lv-hi'],mid:['◐','ふつう','lv-mid'],lo:['○','低い','lv-lo']};
 const lv=k=>`<span class="lv ${LV[k][2]}">家にいる見込み：${LV[k][0]} ${LV[k][1]}</span>`;
 function slotsFor(p){
@@ -57,7 +55,7 @@ function slotsFor(p){
    {k:'time',t:`次の日 ${nd} 午前中`,short:`${nd} 午前中`,s:8,e:12,next:[nd,nwd],lv:'hi',ev:`${nwd}曜日の記録 ${hn.n}回のうち${hn.am}回、8時30分には家にいた`},
    {k:'away',t:'玄関の前に置いてもらう（置き配）',short:'置き配',ok:!p.cod,sub:p.cod?'代金引換のため使えません':'この荷物は使えます'},
    {k:'away',t:'宅配ボックス',short:'宅配ボックス',ok:!p.cod,sub:p.cod?'代金引換のため使えません（仮）':'マンションのボックス'},
-   {k:'away',t:'コンビニで受け取る',short:'コンビニ受け取り',ok:!p.cod,sub:p.cod?'代金引換のため使えません（仮）':'駅前店（家から徒歩3分）'}].filter(x=>MODE!=='B'||x.k==='time');
+   {k:'away',t:'コンビニで受け取る',short:'コンビニ受け取り',ok:!p.cod,sub:p.cod?'代金引換のため使えません（仮）':'駅前店（家から徒歩3分）'}];
 }
 const top=(title,backLabel='戻る',right='')=>`<div class="top"><button class="btn txt" data-a="back" style="width:auto">${I.back}${backLabel}</button><span class="ttl" style="flex:1">${title}</span>${right}</div>`;
 const tabs=on=>`<nav class="tabs" aria-label="画面の切り替え">${[['home','home','きょう'],['list','box','荷物'],['set','gear','設定']].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" ${on===k?'aria-current="page"':''}>${I[i]}${l}</button>`).join('')}</nav>`;
@@ -122,13 +120,6 @@ later(){
   <div class="s" style="color:#fff;opacity:.9">画面を押すと次へ進みます</div></button>`;
 },
 lock(){
-  if(MODE==='A')return `<div class="lock"><div style="opacity:.9">${I.lock.replace('<svg','<svg style="width:20px;height:20px"')}</div>
-  <div><div class="lk-date">12月1日(火)</div><div class="lk-time">20:00</div></div>
-  <button class="lk-note" data-a="open" aria-label="かもめ運輸の通知。あした12月2日(水)14〜16時にお届け予定です。タップして開く">
-   <span class="lk-head"><span class="lk-icon" style="background:#0f5c5c">${I.box.replace('currentColor','#fff')}</span><b style="color:#1c1a17">かもめ運輸（見本）</b><span style="margin-left:auto">いま</span></span>
-   <span class="lk-title" style="display:block">お届け予定のお知らせ</span>
-   <span class="lk-body" style="display:block">あした 12月2日(水) 14〜16時にお届け予定です</span></button>
-  <div class="lk-hint"><span>通知をタップすると開きます</span><i aria-hidden="true"></i></div></div>`;
   return `<div class="lock"><div style="opacity:.9">${I.lock.replace('<svg','<svg style="width:20px;height:20px"')}</div>
   <div><div class="lk-date">12月1日(火)</div><div class="lk-time">20:00</div></div>
   <button class="lk-note" data-a="open" aria-label="帰宅あわせの通知。あしたの荷物、家にいない時間に届きそうです。かもめ運輸 14〜16時。ふだんの帰宅 19時すぎ。タップして開く">
@@ -139,7 +130,6 @@ lock(){
 },
 home(){
   const head=`<div class="top"><span class="s" style="font-size:.94em">12月1日(火)</span><button class="btn line" data-a="menu" style="width:auto;font-size:.94em">${I.menu}メニュー</button></div>`;
-  if(MODE==='A')return `<div class="scr">${head}<div style="font-size:1.25em;font-weight:700;margin-bottom:10px">配達予定</div><div class="stack">${A.parcels.map(p=>`<div class="card"><b style="font-size:1.12em">${p.date} ${tlabel(p)}</b><div class="s">${p.carrier}（伝票 …${p.trk.slice(-4)}）${p.cod?'　代金引換':''}</div></div>`).join('')}</div><p class="s" style="margin-top:12px">配送会社から届いた配達予定を並べています（公式通知だけの見本。家にいるかどうかの判定はしません）。</p></div>${tabs('home')}`;
   if(!A.rec&&!A.hasData)return `<div class="scr">${head}<div class="card" style="text-align:center;border:3px solid var(--line)"><div class="hd" style="color:var(--sub)">${I.wait}まだ確かめられません</div><p style="margin:10px 0 0">記録がまだないので、合うかどうかを確かめられません。</p></div>
    <button class="btn fill big" data-a="startrec" style="margin-top:16px">記録をはじめる</button>
    <p class="s" style="margin-top:10px;text-align:center">記録するのは、家を出た時刻・帰った時刻だけです。</p></div>${tabs('home')}`;
@@ -200,7 +190,7 @@ site(){const p=P(A.cur);const s=slotsFor(p)[A.slot];
 list(){
   return `<div class="scr"><div class="top"><span class="ttl">荷物</span></div>
   <button class="btn fill big" data-a="go" data-v="addpick">${I.plus}荷物を登録</button>
-  <div class="stack" style="margin-top:16px">${A.parcels.map(p=>`<button class="card" ${MODE==='A'?'':`data-a="why2" data-v="${p.id}"`} style="width:100%;text-align:left;display:block;border:${p.st==='mis'?'3px solid var(--warn)':'1px solid #ddd6cc'}"><span class="row" style="justify-content:space-between;flex-wrap:wrap"><b style="font-size:1.06em">${p.date} ${tlabel(p)}</b>${chip(p)}</span><span class="s" style="display:block">${p.carrier}　伝票 ${pretty(p.trk)}${p.cod?'　代金引換':''}</span>${p.chosen?`<span class="s" style="display:block">変更：${p.chosen}</span>`:''}${MODE==='A'?'':'<span style="display:block;color:var(--pri);font-weight:700;margin-top:4px">1日の図で見る ›</span>'}</button>`).join('')}</div></div>${tabs('list')}`;
+  <div class="stack" style="margin-top:16px">${A.parcels.map(p=>`<button class="card" data-a="why2" data-v="${p.id}" style="width:100%;text-align:left;display:block;border:${p.st==='mis'?'3px solid var(--warn)':'1px solid #ddd6cc'}"><span class="row" style="justify-content:space-between;flex-wrap:wrap"><b style="font-size:1.06em">${p.date} ${tlabel(p)}</b>${chip(p)}</span><span class="s" style="display:block">${p.carrier}　伝票 ${pretty(p.trk)}${p.cod?'　代金引換':''}</span>${p.chosen?`<span class="s" style="display:block">変更：${p.chosen}</span>`:''}<span style="display:block;color:var(--pri);font-weight:700;margin-top:4px">1日の図で見る ›</span></button>`).join('')}</div></div>${tabs('list')}`;
 },
 addpick(){
   return `<div class="scr">${top('荷物を登録')}
@@ -302,7 +292,7 @@ week:['いつもと違う日',['1週間分の日ごとに「いつも通り／�
 const ph=document.getElementById('ph');
 let toastT;
 const sheets={
-menu:()=>`<div class="row" style="justify-content:space-between"><b style="font-size:1.2em">メニュー</b><button class="btn txt" data-a="close">閉じる</button></div><div class="stack" style="margin-top:8px"><button class="btn line" data-a="tab" data-v="set">${I.gear}設定</button><button class="btn line" data-a="tab" data-v="week">${I.cal}いつもと違う日を教える</button><button class="btn line" data-a="reset">試作を最初の状態に戻す</button></div><p class="s" style="margin-top:10px">「よくある質問」は、この試作にはまだ入れていません。</p>`,
+menu:()=>`<div class="row" style="justify-content:space-between"><b style="font-size:1.2em">メニュー</b><button class="btn txt" data-a="close">閉じる</button></div><div class="stack" style="margin-top:8px"><button class="btn line" data-a="tab" data-v="set">${I.gear}設定</button><button class="btn line" data-a="tab" data-v="week">${I.cal}いつもと違う日を教える</button><a class="btn line" href="driver.html" style="text-decoration:none">${I.box}配送業者用（試作B）を開く</a><button class="btn line" data-a="reset">試作を最初の状態に戻す</button></div><p class="s" style="margin-top:10px">「よくある質問」は、この試作にはまだ入れていません。</p>`,
 keep:()=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:1.15em;white-space:nowrap">このままでよいのは…</b><button class="btn txt" data-a="keepas" data-v="このまま受け取る" style="white-space:nowrap">閉じる</button></div><p class="s" style="margin:2px 0 8px">選ばなくても大丈夫です。</p><div class="stack"><button class="btn line" data-a="keepas" data-v="この日は家にいる" style="flex-direction:column;gap:0"><span class="row" style="gap:6px;white-space:nowrap">${I.home}この日は家にいる</span><span class="s" style="font-weight:400;font-size:.82em">（予測にも使います）</span></button><button class="btn line" data-a="keepas" data-v="家族が受け取る">家族が受け取る</button><button class="btn line" data-a="keepas" data-v="不在になってもよい">不在になってもよい</button></div>`,
 fail:()=>{const p=P(A.cur);return `<div class="row" style="justify-content:space-between"><b style="font-size:1.15em">うまくいかなかったとき</b><button class="btn txt" data-a="close">閉じる</button></div><div class="card" style="margin-top:8px"><b>電話で変える</b><div class="row" style="margin-top:6px">${I.phone}<span><span class="s">${p.carrier}</span><br><span class="tel">0120-000-000</span><span class="s">（仮）</span></span></div></div><div class="stack" style="margin-top:10px"><button class="btn fill" data-a="remind">あとでもう一度知らせる</button></div>`},
 wipe:()=>`<b style="font-size:1.15em">記録をすべて消しますか？</b><p class="s" style="margin:6px 0 10px">消すと、帰宅の見込みはしばらく出せません。</p><div class="row"><button class="btn line" data-a="close">やめる</button><button class="btn fill" data-a="wipeok" style="background:var(--err)">すべて消す</button></div>`};
@@ -364,7 +354,7 @@ ph.addEventListener('click',e=>{
     if(v==='yes'){A.rec=true;if(fromSet){A.stack=['set'];toast('記録を始めました')}else{A.stack=['later'];A.enter=!still()}}
     else{A.rec=false;A.stack=[fromSet?'set':'home'];if(!fromSet)A.enter=!still()}}
   else if(a==='later2'){clearTimeout(window.__lt);A.hasData=true;A.stack=['lock'];A.enter=!still()}
-  else if(a==='open'){const lk=ph.querySelector('.lock');const toSplash=()=>{A.stack=[MODE==='A'?'home':'splash'];if(MODE==='A')A.enter=!still();render()};if(lk&&!still()){lk.classList.add('out');setTimeout(toSplash,380);return}toSplash();return}
+  else if(a==='open'){const lk=ph.querySelector('.lock');const toSplash=()=>{A.stack=['splash'];render()};if(lk&&!still()){lk.classList.add('out');setTimeout(toSplash,380);return}toSplash();return}
   else if(a==='keep'){A.sheet='keep'}
   else if(a==='startrec'){go('consent')}
   else if(a==='keepas'){const prev={st:p.st,chosen:p.chosen};const wprev=A.week[p.date];p.st='ok';p.chosen=v;A.sheet=null;
@@ -400,7 +390,6 @@ ph.addEventListener('click',e=>{
 const J=[['splash','起動画面'],['consent','記録の同意'],['later','数日後'],['lock','ロック画面の通知'],['home','ホーム'],['why','1日の図'],['slot','受け取り方'],['carrier','配送会社で変更'],['list','荷物'],['addpick','登録の方法'],['add','登録（エラー）'],['set','設定'],['week','いつもと違う日']];
 const jump=document.getElementById('jump');
 const side=document.querySelector('.side');
-if(side){const sec=document.createElement('section');sec.innerHTML=`<h2>いまの条件</h2><p><b>${MODE_LABEL[MODE]}</b></p><div class="jump">${['A','B','C'].map(m=>`<a href="?mode=${m}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;${m===MODE?'background:var(--ink);color:var(--bg)':''}">${m}</a>`).join('')}</div><p class="note" style="margin-top:8px">URLの最後に ?mode=A・?mode=B・?mode=C を付けて切り替えます。付けないときは C です。</p>`;side.prepend(sec)}
 if(jump){
   jump.innerHTML=J.map(([k,l])=>`<button data-v="${k}">${l}</button>`).join('');
   jump.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.v;A.sheet=null;A.toast=null;

@@ -109,9 +109,10 @@ consent(){
   <ul>
    <li>${I.clock}<span>記録するのは<b>「家を出た時刻・帰った時刻」だけ</b>です</span></li>
    <li>${I.pin}<span><b>どこへ行ったかは記録しません</b></span></li>
-   <li>${I.device}<span>記録は、<b>このスマホの中だけ</b>に残します<span class="s">（※試作の仮の設計）</span></span></li>
+   <li>${I.device}<span>これまでの記録は、<b>このスマホの中</b>に残します</span></li>
+   <li>${I.box}<span><b>配達の当日の情報だけ</b>を、ドライバーに伝えるためにクラウドに保存します</span></li>
   </ul>
-  <p class="s">記録は、配達の時間と合うかを確かめるためだけに使います。設定からいつでも止められ、すべて消せます。</p></div>
+  <p class="s">記録は、配達の時間と合うかを確かめ、ドライバーに伝えるためだけに使います。設定からいつでも止められ、すべて消せます。</p></div>
   <div class="bar stack"><button class="btn fill big" data-a="consent" data-v="yes">記録をはじめる</button><button class="btn line" data-a="consent" data-v="no">あとで決める</button></div>`;
 },
 later(){

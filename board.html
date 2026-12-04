@@ -106,6 +106,16 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 .ph .bsp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#fff,#ffd27a);box-shadow:0 0 10px #fff;animation:bcfill 2.9s linear forwards}
 @media(prefers-reduced-motion:reduce){.ph .bsp *{animation:none!important}.ph .bsp-bar i{width:100%}}
 .show-t .ph button,.show-t .ph input{outline:2px dashed #d0007a;outline-offset:-2px}
+
+/* 起動画面 → ホームの切り替え */
+.ph .bsp.out{animation:bspout .55s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes bspout{to{opacity:0;transform:scale(1.08);filter:blur(4px)}}
+.ph.enter .tabs,.ph.enter .bar{animation:homein .6s cubic-bezier(.2,.8,.2,1) both}
+.ph.enter .tabs{animation-delay:.12s}
+.ph.enter .scr>*{animation:homein .6s cubic-bezier(.2,.8,.2,1) both}
+.ph.enter .scr>*:nth-child(2){animation-delay:.06s}.ph.enter .scr>*:nth-child(3){animation-delay:.12s}.ph.enter .scr>*:nth-child(4){animation-delay:.18s}.ph.enter .scr>*:nth-child(5){animation-delay:.24s}.ph.enter .scr>*:nth-child(n+6){animation-delay:.3s}
+@keyframes homein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ph .bsp.out,.ph.enter *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -285,8 +295,15 @@ function render(){
   const m=meta[k];document.getElementById('why').innerHTML=`<p><b>${m[0]}</b></p><ul>${m[1].map(x=>`<li>${x}</li>`).join('')}</ul>`;
   document.querySelectorAll('#jump button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===k));
   const inp=document.getElementById('trk');if(inp){inp.addEventListener('input',onInput);}
-  clearTimeout(window.__sp);if(k==='splash')window.__sp=setTimeout(()=>{A.stack=['home'];render()},3200);
+  clearTimeout(window.__sp);if(k==='splash')window.__sp=setTimeout(leaveSplash,3200);
+  if(A.enter){A.enter=false;ph.classList.add('enter');clearTimeout(window.__en);window.__en=setTimeout(()=>ph.classList.remove('enter'),900)}
   requestAnimationFrame(measure);
+}
+function leaveSplash(){
+  const b=ph.querySelector('.bsp');const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const go=()=>{if(A.stack[A.stack.length-1]!=='splash')return;A.stack=['home'];A.enter=!still;render()};
+  if(!b||still){go();return}
+  b.classList.add('out');setTimeout(go,430);
 }
 function toast(msg,undo){A.toast=[msg,undo];clearTimeout(toastT);toastT=setTimeout(()=>{A.toast=null;render()},6000)}
 function validate(t){

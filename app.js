@@ -239,7 +239,7 @@ add2(){const t=A.input;const c=/^[36]/.test(t)?'ひばり便':'かもめ運輸';
   return `<div class="scr">${top('','戻る','<span class="s">2つのうち 2つめ</span>')}
   <div style="font-size:1.5em;font-weight:700;line-height:1.35">この荷物で<br>よいですか？</div>
   <div class="card" style="margin-top:14px"><div class="s">伝票番号</div><div style="font-size:1.25em;font-weight:700">${pretty(t)}</div>
-  <div class="s" style="margin-top:8px">配送業者（番号から判断・仮）</div><div style="font-weight:700">${c}</div></div>
+  <div class="s" style="margin-top:8px">配送業者（番号から判断）</div><div style="font-weight:700">${c}</div></div>
   <p class="s" style="margin-top:12px">登録すると、配達予定を調べて、家にいる時間と合うかを確かめます。</p>
   <button class="btn fill big" data-a="reg" style="margin-top:8px">登録する</button>
   <button class="btn line" data-a="back" style="margin-top:12px">番号を直す</button></div>`;
@@ -264,8 +264,7 @@ set(){
 log(){
   return `<div class="scr">${top('家の出入りの記録')}
   <p class="s" style="margin:0 0 10px">記録は家を出た・帰った時刻だけです。行き先は記録していません。</p>
-  ${A.log.length?`<div class="card" style="padding:4px 14px"><ul class="tlist" style="margin:0">${A.log.map(([d,o,i])=>`<li style="justify-content:space-between;flex-wrap:wrap"><b>${d}</b><span>${o==='—'?'一日 家にいた':`出 ${o}　帰 ${i}`}</span></li>`).join('')}</ul></div>`:`<div class="card" style="text-align:center">記録はありません</div>`}
-  <p class="s" style="margin-top:10px">表示しているのは仮の記録です。</p></div>`;
+  ${A.log.length?`<div class="card" style="padding:4px 14px"><ul class="tlist" style="margin:0">${A.log.map(([d,o,i])=>`<li style="justify-content:space-between;flex-wrap:wrap"><b>${d}</b><span>${o==='—'?'一日 家にいた':`出 ${o}　帰 ${i}`}</span></li>`).join('')}</ul></div>`:`<div class="card" style="text-align:center">記録はありません</div>`}</div>`;
 },
 week(){
   const opts=[['usual','いつも通り'],['home','家にいる'],['away','一日いない']];

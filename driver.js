@@ -133,7 +133,7 @@ const sheets={
 menu(){return `<div class="row" style="justify-content:space-between"><b style="font-size:1.12em">メニュー</b><button class="btn txt" data-a="close">閉じる</button></div>
   <div style="font-weight:700;margin:8px 0">文字の大きさ</div>
   <div class="row" role="radiogroup" aria-label="文字の大きさ">${[['標準',16],['大きい',18],['特大',21]].map(([l,v])=>`<button class="btn ${A.fs===v?'fill':'line'}" role="radio" aria-checked="${A.fs===v}" data-a="fs" data-v="${v}" style="flex:1 1 0;white-space:nowrap;padding:0 4px">${A.fs===v?'✓ ':''}${l}</button>`).join('')}</div>
-  <div class="stack" style="margin-top:14px"><a class="btn line" href="./" style="text-decoration:none">受取人用の試作Aを開く</a><button class="btn line" data-a="reset">試作を最初の状態に戻す</button></div>`},
+  <div class="stack" style="margin-top:14px"><a class="btn line" href="./" style="text-decoration:none">利用者用（試作A）を開く</a><button class="btn line" data-a="reset">試作を最初の状態に戻す</button></div>`},
 event(){const s=A.stops.find(x=>x.id==='s7');const L=left();const i=L.indexOf(s);
   return `<div class="hd" style="justify-content:flex-start;color:var(--pri)">${I.bell}受取人からの知らせ</div>
   <p style="margin:8px 0 0"><b>${s.name}（${s.addr}）</b>は、きょうは<b>16時まで家にいない</b>そうです。</p>

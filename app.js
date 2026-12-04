@@ -136,7 +136,7 @@ home(){
   const mis=A.parcels.filter(p=>p.st==='mis');const nxt=A.parcels.filter(p=>p.st!=='mis')[0];
   let body;
   if(mis.length){const p=mis[0];A.cur=p.id;
-   body=`<div class="wcard"><div class="hd w">${I.warn}合わない配達があります</div>
+   body=`<div class="wcard"><div class="hd w">${I.warn}合わない配達があります</div><div class="cnt"><span class="nw">登録した荷物 <b>${A.parcels.length}件</b>のうち、</span><span class="nw">合わないのは <b class="w">${mis.length}件</b></span></div>
    <div style="margin-top:10px">${p.day} ${p.date===p.day?'':p.date}</div><div class="huge">${tlabel(p)}</div>
    <div class="s">${p.carrier}の荷物（伝票 …${p.trk.slice(-4)}）</div>
    <div class="box" style="background:var(--warnbg);margin-top:12px">この時間は<b>家にいない見込み</b>です。<br>${p.reason||''}</div>
@@ -144,9 +144,9 @@ home(){
    <div style="font-weight:700;margin:16px 0 8px;text-align:center">どうしますか？</div>
    <div class="stack"><button class="btn fill big" data-a="go" data-v="slot" style="flex-direction:column;gap:0">受け取り方を変える<span style="font-size:.78em;font-weight:400">おすすめ：同じ日の 19〜21時</span></button>
    <button class="btn line big" data-a="keep">このままでよい</button></div>
-   <div class="s" style="text-align:center;margin-top:10px">${mis.length}件中 1件目　・　あとで選び直せます</div>`;
+   <div class="s" style="text-align:center;margin-top:10px">合わない ${mis.length}件のうち 1件目　・　あとで選び直せます</div>`;
   }else{
-   body=`<div class="ocard"><div class="hd g">${I.ok}いま対応が必要な荷物はありません</div>
+   body=`<div class="ocard"><div class="hd g">${I.ok}いま対応が必要な荷物はありません</div><div class="cnt"><span class="nw">登録した荷物 <b>${A.parcels.length}件</b>のうち、</span><span class="nw">合わないのは <b>0件</b></span></div>
    <p style="margin:10px 0 0">${A.parcels.some(p=>p.chosen)?'合わない配達は、受け取り方を変えたか「このままでよい」を選んであります。':'登録した荷物は、家にいる見込みの時間に届く予定です。'}</p></div>
    ${nxt?`<div class="card" style="margin-top:16px"><div class="s">次に届く荷物</div><div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-top:4px"><b style="font-size:1.12em">${nxt.date} ${tlabel(nxt)}</b>${chip(nxt)}</div><div class="s">${nxt.carrier}（伝票 …${nxt.trk.slice(-4)}）${nxt.chosen&&!nxt.chosen.startsWith('時間')?`　${nxt.chosen}`:''}</div>
    <button class="btn line" data-a="why2" data-v="${nxt.id}" style="margin-top:12px">${I.chart}1日の図で見る</button></div>`:''}
@@ -188,7 +188,7 @@ site(){const p=P(A.cur);const s=slotsFor(p)[A.slot];
   <div class="bar"><button class="btn fill big" data-a="siteok" style="background:#0f5c5c">この内容で変更する</button></div>`;
 },
 list(){
-  return `<div class="scr"><div class="top"><span class="ttl">荷物</span></div>
+  return `<div class="scr"><div class="top"><span class="ttl">荷物</span><span class="s">全${A.parcels.length}件・合わない ${A.parcels.filter(p=>p.st==='mis').length}件</span></div>
   <button class="btn fill big" data-a="go" data-v="addpick">${I.plus}荷物を登録</button>
   <div class="stack" style="margin-top:16px">${A.parcels.map(p=>`<button class="card" data-a="why2" data-v="${p.id}" style="width:100%;text-align:left;display:block;border:${p.st==='mis'?'3px solid var(--warn)':'1px solid #ddd6cc'}"><span class="row" style="justify-content:space-between;flex-wrap:wrap"><b style="font-size:1.06em">${p.date} ${tlabel(p)}</b>${chip(p)}</span><span class="s" style="display:block">${p.carrier}　伝票 ${pretty(p.trk)}${p.cod?'　代金引換':''}</span>${p.chosen?`<span class="s" style="display:block">変更：${p.chosen}</span>`:''}<span style="display:block;color:var(--pri);font-weight:700;margin-top:4px">1日の図で見る ›</span></button>`).join('')}</div></div>${tabs('list')}`;
 },
@@ -246,6 +246,9 @@ add2(){const t=A.input;const c=/^[36]/.test(t)?'ひばり便':'かもめ運輸';
 },
 set(){
   return `<div class="scr"><div class="top"><span class="ttl">設定</span></div>
+  <div style="font-weight:700;margin-bottom:8px">画面の切り替え</div>
+  <div class="row" role="radiogroup" aria-label="画面の切り替え"><button class="btn fill" role="radio" aria-checked="true" style="flex:1 1 0;white-space:nowrap;padding:0 4px">✓ 利用者用</button><a class="btn line" role="radio" aria-checked="false" href="driver.html" style="flex:1 1 0;white-space:nowrap;padding:0 4px;text-decoration:none">配送業者用</a></div>
+  <p class="s" style="margin:6px 0 16px">試作の見本として、2つの画面を行き来できます。</p>
   <div style="font-weight:700;margin-bottom:8px">文字の大きさ</div>
   <div class="row" role="radiogroup" aria-label="文字の大きさ">${[['標準',16],['大きい',18],['特大',21]].map(([l,v])=>`<button class="btn ${A.fs===v?'fill':'line'}" role="radio" aria-checked="${A.fs===v}" data-a="fs" data-v="${v}" style="flex:1 1 0;white-space:nowrap;padding-left:4px;padding-right:4px">${A.fs===v?'✓ ':''}${l}</button>`).join('')}</div>
   <p class="s" style="margin-top:6px">アプリ全体の文字が変わります。</p>
@@ -292,7 +295,7 @@ week:['いつもと違う日',['1週間分の日ごとに「いつも通り／�
 const ph=document.getElementById('ph');
 let toastT;
 const sheets={
-menu:()=>`<div class="row" style="justify-content:space-between"><b style="font-size:1.2em">メニュー</b><button class="btn txt" data-a="close">閉じる</button></div><div class="stack" style="margin-top:8px"><button class="btn line" data-a="tab" data-v="set">${I.gear}設定</button><button class="btn line" data-a="tab" data-v="week">${I.cal}いつもと違う日を教える</button><a class="btn line" href="driver.html" style="text-decoration:none">${I.box}配送業者用（試作B）を開く</a><button class="btn line" data-a="reset">試作を最初の状態に戻す</button></div><p class="s" style="margin-top:10px">「よくある質問」は、この試作にはまだ入れていません。</p>`,
+menu:()=>`<div class="row" style="justify-content:space-between"><b style="font-size:1.2em">メニュー</b><button class="btn txt" data-a="close">閉じる</button></div><div class="stack" style="margin-top:8px"><button class="btn line" data-a="tab" data-v="set">${I.gear}設定</button><button class="btn line" data-a="tab" data-v="week">${I.cal}いつもと違う日を教える</button><a class="btn line" href="driver.html" style="text-decoration:none">${I.box}配送業者用を開く</a><button class="btn line" data-a="reset">試作を最初の状態に戻す</button></div><p class="s" style="margin-top:10px">「よくある質問」は、この試作にはまだ入れていません。</p>`,
 keep:()=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:1.15em;white-space:nowrap">このままでよいのは…</b><button class="btn txt" data-a="keepas" data-v="このまま受け取る" style="white-space:nowrap">閉じる</button></div><p class="s" style="margin:2px 0 8px">選ばなくても大丈夫です。</p><div class="stack"><button class="btn line" data-a="keepas" data-v="この日は家にいる" style="flex-direction:column;gap:0"><span class="row" style="gap:6px;white-space:nowrap">${I.home}この日は家にいる</span><span class="s" style="font-weight:400;font-size:.82em">（予測にも使います）</span></button><button class="btn line" data-a="keepas" data-v="家族が受け取る">家族が受け取る</button><button class="btn line" data-a="keepas" data-v="不在になってもよい">不在になってもよい</button></div>`,
 fail:()=>{const p=P(A.cur);return `<div class="row" style="justify-content:space-between"><b style="font-size:1.15em">うまくいかなかったとき</b><button class="btn txt" data-a="close">閉じる</button></div><div class="card" style="margin-top:8px"><b>電話で変える</b><div class="row" style="margin-top:6px">${I.phone}<span><span class="s">${p.carrier}</span><br><span class="tel">0120-000-000</span><span class="s">（仮）</span></span></div></div><div class="stack" style="margin-top:10px"><button class="btn fill" data-a="remind">あとでもう一度知らせる</button></div>`},
 wipe:()=>`<b style="font-size:1.15em">記録をすべて消しますか？</b><p class="s" style="margin:6px 0 10px">消すと、帰宅の見込みはしばらく出せません。</p><div class="row"><button class="btn line" data-a="close">やめる</button><button class="btn fill" data-a="wipeok" style="background:var(--err)">すべて消す</button></div>`};
